@@ -10,10 +10,12 @@ The protocol supports:
 - one-step incremental synchronization through `reference/AI_REFERENCE_UPDATE.md`;
 - task-specific loading through `reference/manifest.json`.
 
-For a new AI session, provide this repository URL:
+For a new AI session, **open the start page** (copy button and direct links to Claude, ChatGPT and Perplexity):
 
-https://github.com/BaselFil/baselscript-training
+👉 https://baselfil.github.io/baselscript-training/
 
-and say:
+Or copy this prompt with the copy icon at the top right of the box and paste it into any AI assistant:
 
-> Use this repository as the BaselScript reference and follow its AI start protocol.
+```text
+Use this repository as the BaselScript reference and follow its AI start protocol: https://github.com/BaselFil/baselscript-training
+```
