@@ -1,0 +1,283 @@
+// PARKING (Android): remember where you parked, then show the distance and the direction back to the car.
+// "I parked here" saves your GPS position and the time. Every save is a new line in parking.csv,
+// the last line is the current parking place. "Where is my car?" shows an arrow that points to the car,
+// "Car on the map" opens the map app at the parking place, "Walk to the car" starts the walking route.
+//    get_location sec=...  -> own position (#_lat, #_lon, #_location_result, #_location_error)
+//    start_compass sec=... -> direction of the phone (#_compass)
+// The distance is calculated on a flat map, which is good enough for a walk from a parking place.
+
+SCENE=1 title="parking"
+
+SECTION init
+   // GPS and compass exist only in the Android version
+   #os=$get_os()
+   if #os == windows
+      message "this script only works in android version"
+      #examples_topic=ex_maps
+      call scr=back
+      return
+   endif
+   call section=load_last
+   draw form=1
+END
+
+// loads the last saved parking place into #car_lat, #car_lon, #car_time
+SECTION load_last
+   #have_car=0
+   #status="No parking place saved yet"
+   file name=parking.csv record=(#pk_lat,#pk_lon,#pk_time) directory=#_directory_my_files
+   if $file.exist_file(#_directory_my_files,"parking.csv") != 1
+      return
+   endif
+   read file=parking.csv directory=#_directory_my_files
+   #n=0
+   #n=#_counter_of_records
+   if #n < 1
+      return
+   endif
+   #i=#n-1
+   #car_lat=#pk_lat_array[#i]
+   #car_lon=#pk_lon_array[#i]
+   #car_time=#pk_time_array[#i]
+   #have_car=1
+   #status=$con("Car saved: ",#car_time)
+END
+
+FORM 1
+   tile=text x=100 y=100 w=600 h=60 s=34 g=center text="Parking"
+   tile=text x=100 y=180 w=600 h=60 s=26 g=center text=#status
+   tile=text x=100 y=235 w=600 h=45 s=22 g=center text="Compass works without internet. Save the place outdoors."
+   tile=button x=100 y=290 w=600 h=90 s=32 text="I parked here" sec=park
+   tile=button x=100 y=395 w=600 h=90 s=32 text="Compass to the car" sec=find
+   tile=button x=100 y=500 w=600 h=90 s=32 text="Car on the map" sec=on_map
+   tile=button x=100 y=605 w=600 h=90 s=32 text="Walk to the car (map app)" sec=walk
+   tile=button x=100 y=710 w=600 h=80 s=30 text="back" sec=back
+END
+
+// asks the GPS for the position, then saves it
+SECTION park
+   message "Searching your position ..."
+   get_location sec=parked timeout=30
+END
+
+SECTION parked
+   if #_location_result != 1
+      message #_location_error
+      return
+   endif
+   #pk_lat=#_lat
+   #pk_lon=#_lon
+   #d=$date.current_date_short()
+   #t=$date.current_time()
+   #pk_time=$con(#d," ",#t)
+   file name=parking.csv record=(#pk_lat,#pk_lon,#pk_time) directory=#_directory_my_files
+   write_record file=parking.csv directory=#_directory_my_files
+   message "Parking place saved"
+   call section=load_last
+   draw form=1
+END
+
+SECTION find
+   if #have_car == 0
+      message "Save a parking place first"
+      return
+   endif
+   call scene=2
+END
+
+// shows the parking place in the map app (the script goes to the background)
+SECTION on_map
+   if #have_car == 0
+      message "Save a parking place first"
+      return
+   endif
+   call google=show lat=#car_lat lng=#car_lon zoom=18
+END
+
+// the map app leads on foot to the parking place (mode=w means on foot)
+SECTION walk
+   if #have_car == 0
+      message "Save a parking place first"
+      return
+   endif
+   call google=navigation latitude=#car_lat longitude=#car_lon mode=w
+END
+
+SECTION back
+   stop_location
+   #examples_topic=ex_maps
+   call scr=back
+END
+
+END SCENE 1
+
+// ---------------------------------------------------------------------------------------------
+// Scene 2: arrow, distance and direction to the car. Everything fits into a square of 800 x 800,
+// so the picture is the same in portrait and in landscape.
+SCENE=2 title="where is my car" mode=graphic
+
+SECTION init
+   clear canvas=1
+   #pi=3.14159265
+   #bearing=0
+   #last_a=-999
+   #have_pos=0
+   #compass_on=0
+   #cx=400
+   #cy=330
+   #r=230
+   #len=#r-90
+
+   // background and dial
+   draw tile=rect id=bg x1=0 y1=0 x2=800 y2=800 c=#0B1B2B fill=1
+   draw tile=circle id=rim x1=#cx y1=#cy radius=#r c=#3A6EA5 filling=0 stroke_width=14
+   // the four sides, they move with the phone in section turn
+   draw tile=text id=lN x1=#cx-14 y1=#cy-#r+28 s=44 c=#FF6B6B text="N"
+   draw tile=text id=lE x1=#cx+#r-62 y1=#cy-20 s=44 c=#FFFFFF text="E"
+   draw tile=text id=lS x1=#cx-14 y1=#cy+#r-82 s=44 c=#FFFFFF text="S"
+   draw tile=text id=lW x1=#cx-#r+40 y1=#cy-20 s=44 c=#FFFFFF text="W"
+
+   // needle: line, tail and the two lines of the arrow tip (moved in section turn)
+   draw tile=line id=tail x1=#cx y1=#cy x2=#cx y2=#cy+#len*0.3 c=#5C6F82 s_w=12
+   draw tile=line id=needle x1=#cx y1=#cy x2=#cx y2=#cy-#len c=#FF9F1C s_w=14
+   draw tile=line id=tip1 x1=#cx y1=#cy-#len x2=#cx-20 y2=#cy-#len+36 c=#FF9F1C s_w=14
+   draw tile=line id=tip2 x1=#cx y1=#cy-#len x2=#cx+20 y2=#cy-#len+36 c=#FF9F1C s_w=14
+   draw tile=circle id=hub x1=#cx y1=#cy radius=16 c=#FF9F1C filling=1 stroke_width=2
+
+   // texts: distance, direction, state
+   draw tile=text id=dist x1=60 y1=585 s=64 c=#FFFFFF text="..."
+   draw tile=text id=info x1=60 y1=665 s=28 c=#9FB6CC text="Searching your position ..."
+
+   // buttons: the rectangle and its text both carry sec=, so a touch on the text works too
+   draw tile=rect id=b1 x1=20 y1=715 x2=390 y2=790 c=#1E3A56 fill=1 sec=refresh
+   draw tile=text id=b1t x1=110 y1=733 s=34 c=#FFFFFF text="refresh" sec=refresh
+   draw tile=rect id=b2 x1=410 y1=715 x2=780 y2=790 c=#1E3A56 fill=1 sec=back
+   draw tile=text id=b2t x1=520 y1=733 s=34 c=#FFFFFF text="back" sec=back
+   draw canvas=1
+
+   get_location sec=got_place timeout=30
+   // the position is asked again every 5 seconds while you walk
+   start_timer number=1 interval=5000 sec=refresh
+END
+
+SECTION refresh
+   get_location sec=got_place timeout=10
+END
+
+SECTION got_place
+   if #_location_result != 1
+      #tt= $draw.set_text(info,#_location_error)
+      draw canvas=1
+      return
+   endif
+   #my_lat=#_lat
+   #my_lon=#_lon
+   #have_pos=1
+   #tt= $draw.set_text(info,"position found")
+   call section=calc
+   // the compass is started only once
+   if #compass_on == 0
+      #compass_on=1
+      start_compass sec=turn
+   endif
+END
+
+// distance and direction from my position to the car
+SECTION calc
+   // north-south difference in degrees, east-west difference shortened by cos(latitude)
+   #lat_rad=#my_lat*#pi/180
+   #k=$math.cos(#lat_rad)
+   #dlat=#car_lat-#my_lat
+   #dlon=(#car_lon-#my_lon)*#k
+   #d=$math.sqrt(#dlat*#dlat+#dlon*#dlon)
+   // one degree of latitude is about 111200 meters
+   #m=$math.round(#d*111200,0)
+
+   // direction to the car: 0 = north, 90 = east, 270 = west
+   if #d > 0.000001
+      #bearing=$math.arccos(#dlat/#d)*180/#pi
+   else
+      #bearing=0
+   endif
+   // the car lies to the west: mirror the angle (60 becomes 300)
+   if #dlon < 0
+      #bearing=360-#bearing
+   endif
+   #bearing=$math.round(#bearing,0)
+
+   if #m < 1000
+      #text=$con(#m," m")
+   else
+      #km=$math.round(#m/1000,1)
+      #text=$con(#km," km")
+   endif
+   #tt= $draw.set_text(dist,#text)
+   #last_a=-999
+   draw canvas=1
+END
+
+// the needle angle on the screen is: direction to the car - direction of the phone
+SECTION turn
+   if #have_pos == 0
+      return
+   endif
+   #a=#bearing-#_compass
+   // redraw only when the needle moves by 2 degrees or more, so the buttons stay responsive
+   #da=$math.abs(#a-#last_a)
+   if #da < 2
+      return
+   endif
+   #last_a=#a
+   #rad=#a*#pi/180
+   #sn=$math.sin(#rad)
+   #cs=$math.cos(#rad)
+   #nx=$math.truncate(#cx+#sn*#len)
+   #ny=$math.truncate(#cy-#cs*#len)
+   #tx2=$math.truncate(#cx-#sn*#len*0.3)
+   #ty2b=$math.truncate(#cy+#cs*#len*0.3)
+   // arrow tip: two short lines back from the point, 150 degrees to each side
+   #h1=#rad+2.618
+   #h2=#rad-2.618
+   #p1x=$math.truncate(#nx+$math.sin(#h1)*40)
+   #p1y=$math.truncate(#ny-$math.cos(#h1)*40)
+   #p2x=$math.truncate(#nx+$math.sin(#h2)*40)
+   #p2y=$math.truncate(#ny-$math.cos(#h2)*40)
+
+   // the letters N E S W stay at their real side: side A appears at the angle A - compass
+   #lr=#r-48
+   #an=(0-#_compass)*#pi/180
+   #ae=(90-#_compass)*#pi/180
+   #as=(180-#_compass)*#pi/180
+   #aw=(270-#_compass)*#pi/180
+   #tt= $draw.set_x1(lN,$math.truncate(#cx+$math.sin(#an)*#lr-14))
+   #tt= $draw.set_y1(lN,$math.truncate(#cy-$math.cos(#an)*#lr-17))
+   #tt= $draw.set_x1(lE,$math.truncate(#cx+$math.sin(#ae)*#lr-14))
+   #tt= $draw.set_y1(lE,$math.truncate(#cy-$math.cos(#ae)*#lr-17))
+   #tt= $draw.set_x1(lS,$math.truncate(#cx+$math.sin(#as)*#lr-14))
+   #tt= $draw.set_y1(lS,$math.truncate(#cy-$math.cos(#as)*#lr-17))
+   #tt= $draw.set_x1(lW,$math.truncate(#cx+$math.sin(#aw)*#lr-14))
+   #tt= $draw.set_y1(lW,$math.truncate(#cy-$math.cos(#aw)*#lr-17))
+
+   #tt= $draw.set_x2(needle,#nx)
+   #tt= $draw.set_y2(needle,#ny)
+   #tt= $draw.set_x2(tail,#tx2)
+   #tt= $draw.set_y2(tail,#ty2b)
+   #tt= $draw.set_x1(tip1,#nx)
+   #tt= $draw.set_y1(tip1,#ny)
+   #tt= $draw.set_x2(tip1,#p1x)
+   #tt= $draw.set_y2(tip1,#p1y)
+   #tt= $draw.set_x1(tip2,#nx)
+   #tt= $draw.set_y1(tip2,#ny)
+   #tt= $draw.set_x2(tip2,#p2x)
+   #tt= $draw.set_y2(tip2,#p2y)
+   draw canvas=1
+END
+
+SECTION back
+   stop_timer number=1
+   stop_compass
+   stop_location
+   call scene=1
+END
+
+END SCENE 2
