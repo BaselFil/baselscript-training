@@ -35,19 +35,23 @@ clear;Exact;None;None;-
 close;Exact;None;None;-
 const;Exact;None;None;-
 copy;Exact;None;None;-
+compass;Exact;None;None;compass [mode=start|get|stop] [sec=<section>] [interval=<ms>]
+console_run;Exact;NonEmpty;None;console_run line=#input to=#answer [history=#lines]  (Windows only)
 copy_array;Exact;None;None;-
 create;Exact;None;None;-
-create_service;Exact;None;None;-
 db_backup;Exact;None;None;-
+debug;Exact;NonEmpty;None;debug #var1 #var2 #array[] #array[#i] "text"
 db_restore;Exact;None;None;-
 delay;Exact;None;None;-
 delete;Exact;None;None;-
 download;Exact;None;None;-
-draw;Exact;None;None;-
+draw;Exact;None;None;draw tile=type id=name from=x,y to=x,y c=color sw=width fill=0/1 - defaults via draw tile=property
 driver_list;Exact;None;None;-
 echo;Exact;None;None;-
 exit;Exact;None;None;-
 get;Exact;None;None;-
+get_compass;Exact;None;None;get_compass sec=<section>  (one measurement, Android)
+get_location;Exact;None;None;get_location [sec=<section>] [timeout=<seconds>]  (GPS, Android)
 insert_after;Exact;None;None;-
 insert_before;Exact;None;None;-
 insert_line_after;Exact;None;None;-
@@ -67,9 +71,39 @@ read;Exact;None;None;-
 redraw;Exact;None;None;-
 reduce_gups;Exact;None;None;-
 reload;Exact;None;None;-
-remove;Exact;None;None;-
+remove;Exact;None;None;remove array=#name index=n | remove from_hash_array ...
 rename;Exact;None;None;-
 replace;Exact;None;None;-
+reverse;Exact;NonEmpty;None;reverse array=#name
+sort;Exact;NonEmpty;None;sort array=#name [order=asc|desc]
+start_compass;Exact;None;None;start_compass sec=<section> [interval=<ms>]  (Android)
+stop_compass;Exact;None;None;stop_compass
+stop_location;Exact;None;None;stop_location
+device_has;Exact;NonEmpty;None;device_has <feature>|all  (compass accelerometer gyroscope light pressure proximity steps humidity temperature gps camera flashlight vibrator nfc bluetooth wifi telephony fingerprint)  (Android, Windows: clipboard, network, battery, device)
+get_battery;Exact;None;None;get_battery  (#_battery_level, #_battery_charging)  (Android, Windows: clipboard, network, battery, device)
+get_network;Exact;None;None;get_network  (#_network_type, #_network_online)  (Android, Windows: clipboard, network, battery, device)
+get_device;Exact;None;None;get_device  (#_device_model, #_device_manufacturer, #_device_android, #_device_sdk, #_device_language)  (Android, Windows: clipboard, network, battery, device)
+keep_screen_on;Exact;NonEmpty;None;keep_screen_on on|off  (Android, Windows: clipboard, network, battery, device)
+brightness;Exact;NonEmpty;None;brightness level=<0-100|auto>  (Android, Windows: clipboard, network, battery, device)
+flashlight;Exact;NonEmpty;None;flashlight on|off|toggle  (Android, Windows: clipboard, network, battery, device)
+clipboard;Exact;NonEmpty;None;clipboard set text="..." | clipboard get  (#_clipboard)  (Android, Windows: clipboard, network, battery, device)
+dial;Exact;NonEmpty;None;dial number=<phone>  (opens the phone app, Android only)
+sms;Exact;NonEmpty;None;sms number=<phone> text="..."  (opens the SMS app, Android only)
+start_sensor;Exact;NonEmpty;None;start_sensor type=<accelerometer|gyroscope|tilt|shake|light|pressure|proximity|humidity|temperature|steps> sec=<section> [interval=<ms>] [force=<g>]  (#_sensor_x #_sensor_y #_sensor_z #_sensor_value, Android)
+get_sensor;Exact;NonEmpty;None;get_sensor type=<sensor> sec=<section>  (one measurement, Android)
+stop_sensor;Exact;None;None;stop_sensor [type=<sensor>]  (Android)
+calendar_add;Exact;NonEmpty;None;calendar_add title="..." start="2026-12-03 09:30" [end=..|duration=<min>] [place=".."] [note=".."] [allday=1]  (opens the phone calendar, Android)
+calendar_list;Exact;None;None;calendar_list [from=2026-12-01] [days=7] [limit=50] sec=<section>  (#_event_count, arrays #ev_title #ev_start #ev_end #ev_place #ev_line, Android)
+calendar_open;Exact;None;None;calendar_open [date="2026-12-03"]  (Android)
+pick_date;Exact;NonEmpty;None;pick_date [date=..] sec=<section>  (#_pick_date #_pick_day #_pick_month #_pick_year, Android)
+pick_time;Exact;NonEmpty;None;pick_time [time="09:30"] sec=<section>  (#_pick_time #_pick_hour #_pick_minute, Android)
+pick_file;Exact;NonEmpty;None;pick_file [type=image|pdf|text|audio|video|any] sec=<section> [onerror_section=<section>]  (#_pick_file #_pick_dir #_pick_path #_pick_size, Android)
+take_photo;Exact;NonEmpty;None;take_photo [name=NAME] [dir=DIRECTORY] sec=<section> [onerror_section=<section>]  (#_photo_file #_photo_dir #_photo_path #_photo_size, Android)
+contacts_list;Exact;NonEmpty;None;contacts_list [query=TEXT] [limit=50] sec=<section> [onerror_section=<section>]  (#_contact_count and arrays #ct_name #ct_phone #ct_line, Android)
+http_get;Exact;NonEmpty;None;http_get url=URL [header="Name: value"] [timeout=20] [sec=<section>] [onerror_section=<section>]  (#_http_status #_http_body)
+http_post;Exact;NonEmpty;None;http_post url=URL body="TEXT" [type=json|form|text] [header="Name: value"] [timeout=20] [sec=<section>] [onerror_section=<section>]  (#_http_status #_http_body)
+speak;Exact;NonEmpty;None;speak text="..." [lang=de|en|ru|fr|it|es|pt|ja|zh|ko] [sec=<section>]  |  speak stop  (reads the text aloud, Android and Windows)
+unique;Exact;NonEmpty;None;unique array=#name
 restore;Exact;None;None;-
 rewrite;Exact;None;None;-
 rewrite_all_scripts;Exact;None;None;-
@@ -82,6 +116,8 @@ set;Exact;None;None;-
 sound;Exact;None;None;-
 split;Exact;None;None;-
 start;Exact;None;None;-
+start_timer;Exact;NonEmpty;None;start_timer number=<1-7,9> interval=<ms> sec=<section>
+stop_timer;Exact;None;None;stop_timer [number=<1-7,9>]  (without number: all script timers)
 stop;Exact;None;None;-
 trace;Exact;None;None;-
 trace_as_is;Exact;None;None;-
@@ -107,6 +143,7 @@ CRYPTO_DECRYPT;Exact;CryptoValueKey;None;value=<v> key=<k> [OUTPUT(<x>)]
 CRYPTO_FILTER_CSV;Exact;None;None;-
 CRYPTO_REKEY_DATABASE;Exact;None;None;-
 CLIPBOARD_SET;Exact;None;None;-
+location;Exact;None;None;location [mode=get|stop] [sec=<section>] [timeout=<seconds>] - Android GPS, Windows sets #_location_error
 fil;Prefix;None;None;-
 timer;Prefix;None;None;-
 thumb;Prefix;None;None;-
@@ -154,3 +191,38 @@ CHART_COLORS_FROM_ARRAY;Prefix;None;None;-
 CHART_SET;Prefix;None;None;-
 CHART_LINE;Prefix;None;None;-
 CHART_DRAW;Prefix;None;None;-
+
+// (06.11.2026) Aktionen der Android-Version (auf Windows ohne Wirkung)
+vibrate;Exact;None;None;-
+mail;Exact;None;None;-
+pdf;Exact;None;None;-
+open;Exact;None;None;-
+grid;Exact;None;None;-
+db_path;Exact;None;None;-
+db_exists;Exact;None;None;-
+db_current;Exact;None;None;-
+installed_list;Exact;None;None;-
+
+// (12.11.2026) Scheduled notifications. Android: BaselScheduler. Windows: status unsupported_platform.
+notification_schedule;Exact;NonEmpty;None;notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact|inexact repeat=daily|weekly db=NAME sql="SELECT ..." skip_empty=1
+notification_cancel;Exact;NonEmpty;None;notification_cancel id=ID
+notification_refresh;Exact;None;None;notification_refresh
+notification_permission;Exact;NonEmpty;None;notification_permission kind=notifications|exact
+
+// (13.11.2026) Give a text or a file to another app. Android: share sheet. Windows: text -> clipboard, file -> Explorer.
+share;Exact;NonEmpty;None;share text="TEXT" [title="TEXT"]  |  share file=NAME dir=DIRECTORY [text="TEXT"] [title="TEXT"]
+
+// (13.11.2026) Copy of the user's data (MYDATA, databases) as one zip file in APPDIR/MYDATA/backup and back. Restore never replaces a file.
+backup_create;Exact;NonEmpty;None;backup_create file=NAME|auto
+backup_restore;Exact;NonEmpty;None;backup_restore file=NAME dir=DIRECTORY
+
+// (13.11.2026) System "save" dialog: the user chooses the place (Google Drive, OneDrive, a folder). Result: #_save_result (1/0), #_save_error ("cancelled" or text).
+save_as;Exact;NonEmpty;None;save_as file=NAME dir=DIRECTORY [name=NAME]
+
+// (14.11.2026) PDF file. Latin text only (German umlauts ok); Cyrillic not supported yet. Result: #_pdf_ok (1/0), #_pdf_pages, #_pdf_file, #_error.
+create_pdf;Exact;NonEmpty;None;create_pdf file=NAME.pdf dir=DIRECTORY title="TEXT" text=#var [size=11]
+
+// (14.11.2026) Opens a PDF in the viewer. Result: #_show_pdf_result (1/0), #_show_pdf_error.
+show_pdf;Exact;NonEmpty;None;show_pdf file=NAME.pdf dir=DIRECTORY
+check_script;Exact;NonEmpty;None;check_script file=<name> dir=<path>  (checks a script with the validator, does not run it: #_check_ok 1/0, #_check_count, #_check_warnings, #_check_text, #_check_risky, #_check_report)
+save_text;Exact;NonEmpty;None;save_text file=<name> dir=<path> text=<text>  (writes a text file, file name without path)

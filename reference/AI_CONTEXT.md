@@ -1,5 +1,12 @@
 # BaselScript AI Context
 
+## Current layer (2026-12-16): read first
+
+Read `reference/current/START.md` and `reference/current/M_RULES.md` before anything else.
+They are newer than the other layers and take precedence in case of conflict.
+https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/START.md
+https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/M_RULES.md
+
 This repository is the authoritative AI reference for the current BaselScript language.
 
 ## Repository path rule

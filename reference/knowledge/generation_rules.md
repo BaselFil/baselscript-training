@@ -99,6 +99,8 @@ Add `dir=` / other documented file options only when needed. Do not generate `va
 
 ## Explicit non-generation list
 
+Note (2026-12-18): this list is outdated. By the Android code, `vibrate` and `mail` DO exist (see reference/current/Z_CONTRACT.md); `open`, `grid`, `pdf`, `db_current`, `db_path`, `db_exists` were not found in the Android code and stay forbidden. Where this list and Z_CONTRACT.md differ, Z_CONTRACT.md wins.
+
 The following standalone names are not part of the current action contract and must not be generated:
 
 ```text

@@ -1,6 +1,6 @@
 {
   "schema": "baselscript-reference-manifest-v3",
-  "reference_version": "universal-v1-2026-09-02",
+  "reference_version": "universal-v2-2026-12-17",
   "compatibility": {
     "previous_schema": "baselscript-reference-manifest-v2",
     "path_arrays_preserved": true,
@@ -44,6 +44,8 @@
     "full_json_policy": "Do not load baselscript-language.json by default. Load it only through machine_full/ui_defaults or explicit fallback validation."
   },
   "baseline_required": [
+    "reference/current/START.md",
+    "reference/current/M_RULES.md",
     "reference/AI_CONTEXT.md",
     "reference/knowledge/generation_rules.md",
     "reference/semantics/00_INDEX.md",
@@ -287,7 +289,24 @@
     "reference/semantics/16_script_meta.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/semantics/16_script_meta.md",
     "reference/patterns/10_script_meta_lifecycle.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/patterns/10_script_meta_lifecycle.md",
     "reference/semantics/17_testing.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/semantics/17_testing.md",
-    "reference/semantics/18_platform.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/semantics/18_platform.md"
+    "reference/semantics/18_platform.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/semantics/18_platform.md",
+    "reference/current/00_INDEX.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/00_INDEX.md",
+    "reference/current/A_SQL.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/A_SQL.md",
+    "reference/current/B_FILES.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/B_FILES.md",
+    "reference/current/C_FOLDERS.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/C_FOLDERS.md",
+    "reference/current/D_FLOW.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/D_FLOW.md",
+    "reference/current/E_SCREEN.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/E_SCREEN.md",
+    "reference/current/F_NOTIFY_TIMERS.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/F_NOTIFY_TIMERS.md",
+    "reference/current/G_GRAPHICS.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/G_GRAPHICS.md",
+    "reference/current/H_SECURITY.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/H_SECURITY.md",
+    "reference/current/I_FUNCTIONS.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/I_FUNCTIONS.md",
+    "reference/current/J_ARRAYS.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/J_ARRAYS.md",
+    "reference/current/K_DEVICE.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/K_DEVICE.md",
+    "reference/current/L_DICTIONARY.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/L_DICTIONARY.md",
+    "reference/current/M_RULES.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/M_RULES.md",
+    "reference/current/BASELSCRIPT_REFERENCE.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/BASELSCRIPT_REFERENCE.md",
+    "reference/current/START.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/START.md",
+    "reference/current/Z_CONTRACT.md": "https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/Z_CONTRACT.md"
   },
   "consumer_rules": {
     "online_gpt": {
