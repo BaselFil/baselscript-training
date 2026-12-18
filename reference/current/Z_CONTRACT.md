@@ -181,13 +181,10 @@
 | CHART_DRAW | Prefix | не задан | пример |
 | vibrate | Exact | не задан | **Android, по коду**: `vibrate 1000` (миллисекунды; неверное значение даёт 500). На Windows принимается, но ничего не делает |
 | mail | Exact | не задан | **Android, по коду**: `mail to=.. subject=.. text=.. [from=..] [file=.. dir=..] [host=.. port=..]`. Работает на Android и на Windows. Отправляет через SMTP с учётной записью из настроек профиля (пароль в config). Не генерировать, если пользователь не просил письмо |
-| pdf | Exact | не задан | **не генерировать**: отдельная команда `pdf` нигде не работает (заглушка). Используйте `create_pdf`, `show_pdf`, `call pdf=` |
 | open | Exact | не задан | **только Windows, по коду**: `open`/`select` открывает диалог выбора файла (результат `#_SELECTED_FILE`, `#_SELECTED_DIRECTORY`). На Android нет |
-| grid | Exact | не задан | **не генерировать**: внутренний тест Windows (окно «Grid Sample»), на Android нет |
 | db_path | Exact | не задан | **только Windows, по коду**: пишет полный путь текущей базы в `#_database_path` |
 | db_exists | Exact | не задан | **только Windows, по коду**: `db_exists <alias>`, результат `#_database_exists` (1/0), проверяет зарегистрированный псевдоним |
 | db_current | Exact | не задан | **только Windows, по коду**: пишет имя текущей базы в `#_database` |
-| installed_list | Exact | не задан | **не генерировать**: ни в Windows-, ни в Android-коде не найдено |
 | notification_schedule | Exact | notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact\|inexact repeat=daily\|weekly db=NAME sql="SELECT ..." skip_empty=1 | пример |
 | notification_cancel | Exact | notification_cancel id=ID | пример |
 | notification_refresh | Exact | notification_refresh | пример |

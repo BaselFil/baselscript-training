@@ -192,18 +192,17 @@ CHART_SET;Prefix;None;None;-
 CHART_LINE;Prefix;None;None;-
 CHART_DRAW;Prefix;None;None;-
 
-// (06.11.2026) Aktionen der Android-Version (auf Windows ohne Wirkung)
+// (18.12.2026) vibrate: Android only (on Windows accepted, no effect). mail: Android and Windows.
 vibrate;Exact;None;None;-
 mail;Exact;None;None;-
-pdf;Exact;None;None;-
+
+// (18.12.2026) Windows only (checked in Program.cs; not in the Android code): open/select = file dialog, db_* = database info.
 open;Exact;None;None;-
-grid;Exact;None;None;-
 db_path;Exact;None;None;-
 db_exists;Exact;None;None;-
 db_current;Exact;None;None;-
-installed_list;Exact;None;None;-
 
-// (12.11.2026) Scheduled notifications. Android: BaselScheduler. Windows: status unsupported_platform.
+// (12.11.2026) Scheduled notifications. Android: BaselScheduler. Windows: WinScheduler.
 notification_schedule;Exact;NonEmpty;None;notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact|inexact repeat=daily|weekly db=NAME sql="SELECT ..." skip_empty=1
 notification_cancel;Exact;NonEmpty;None;notification_cancel id=ID
 notification_refresh;Exact;None;None;notification_refresh
