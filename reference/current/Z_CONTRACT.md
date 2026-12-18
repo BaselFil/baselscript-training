@@ -10,7 +10,7 @@
 
 ## Проверено по коду Android (2026-12-18)
 
-Обработчик команд Android-версии просмотрен. Команды `close`, `upload`, `open`, `grid`, `db_path`, `db_exists`, `db_current`, `installed_list`, `create_thumb` в нём **не найдены**: не генерируйте их. Отдельной команды `pdf` тоже нет, есть `create_pdf`, `show_pdf` и `call pdf=...`. Вместо `open` используйте `select`. `vibrate` и `mail` в коде есть (см. таблицу). Windows-версия ещё не проверялась.
+Просмотрены обработчики команд обеих версий (Android: Actions.cs, scene1.cs; Windows: Program.cs, 2026-12-18). Метки в колонке «Описание»: **Android, по коду**, **только Windows, по коду**, **не генерировать**. Команды `vibrate` (на Windows без действия) и `mail` (на обеих) работают. `get_location`, `start_compass`, `get_compass`, `stop_location`, `stop_compass` на Windows не ошибаются: они ставят `#_location_result=0` / `#_compass_result=0` с текстом ошибки и вызывают `sec=`; скрипты для GPS всё равно начинайте с проверки `$get_os()`. Ещё: в Windows-коде есть команда `create_service file=.. [hash_array=1..5]` (создаёт `_SERVICE_for_<file>.script`), но её нет в actions.def; не генерируйте её без просьбы пользователя.
 
 ## Действия (команды)
 
@@ -20,7 +20,7 @@
 | add | Exact | не задан | текст |
 | change | Exact | не задан | текст |
 | clear | Exact | не задан | пример |
-| close | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
+| close | Exact | не задан | **только Windows, по коду**: закрывает дополнительное окно. На Android нет |
 | const | Exact | не задан | пример |
 | copy | Exact | не задан | пример |
 | compass | Exact | compass [mode=start\|get\|stop] [sec=<section>] [interval=<ms>] | текст |
@@ -98,7 +98,7 @@
 | run | Exact | не задан | пример |
 | save | Exact | не задан | пример |
 | search | Exact | не задан | пример |
-| select | Exact | не задан | пример |
+| select | Exact | не задан | **только Windows, по коду**: диалог выбора файла (как `open`) |
 | select_record | Exact | не задан | пример |
 | set | Exact | не задан | пример |
 | sound | Exact | не задан | пример |
@@ -116,7 +116,7 @@
 | update_all_records | Exact | не задан | текст |
 | update_file | Exact | не задан | пример |
 | update_records | Exact | не задан | пример |
-| upload | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
+| upload | Exact | не задан | **только Windows, по коду**: только `upload script ..` / `upload specscript ..` (загрузка на сервер); не генерировать без просьбы пользователя |
 | write_record | Exact | не задан | пример |
 | return | Exact | не задан | текст |
 | break | Exact | не задан | текст |
@@ -135,7 +135,7 @@
 | fil | Prefix | не задан | текст |
 | timer | Prefix | не задан | пример |
 | thumb | Prefix | не задан | **Android, по коду**: `thumbnail input_file=.. input_directory=.. output_file=.. output_directory=.. w=.. h=..` (сокращения i_f i_d o_f o_d) |
-| create_thumb | Prefix | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
+| create_thumb | Prefix | не задан | **только Windows, по коду**: вместе с `thumb..` (на Android есть `thumbnail`) |
 | notif | Prefix | не задан | только контракт |
 | delete_rec | Prefix | не задан | текст |
 | update_current | Prefix | не задан | пример |
@@ -179,15 +179,15 @@
 | CHART_SET | Prefix | не задан | пример |
 | CHART_LINE | Prefix | не задан | текст |
 | CHART_DRAW | Prefix | не задан | пример |
-| vibrate | Exact | не задан | **Android, по коду**: `vibrate 1000` (миллисекунды; неверное значение даёт 500). На Windows без действия |
-| mail | Exact | не задан | **Android, по коду**: `mail to=.. subject=.. text=.. [from=..] [file=.. dir=..] [host=.. port=..]`. Отправляет через SMTP с учётной записью из настроек профиля (пароль в config). Не генерировать, если пользователь не просил письмо |
-| pdf | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| open | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| grid | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| db_path | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| db_exists | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| db_current | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
-| installed_list | Exact | не задан | **не генерировать**: в коде Android не найдено (Windows ещё не проверен) |
+| vibrate | Exact | не задан | **Android, по коду**: `vibrate 1000` (миллисекунды; неверное значение даёт 500). На Windows принимается, но ничего не делает |
+| mail | Exact | не задан | **Android, по коду**: `mail to=.. subject=.. text=.. [from=..] [file=.. dir=..] [host=.. port=..]`. Работает на Android и на Windows. Отправляет через SMTP с учётной записью из настроек профиля (пароль в config). Не генерировать, если пользователь не просил письмо |
+| pdf | Exact | не задан | **не генерировать**: отдельная команда `pdf` нигде не работает (заглушка). Используйте `create_pdf`, `show_pdf`, `call pdf=` |
+| open | Exact | не задан | **только Windows, по коду**: `open`/`select` открывает диалог выбора файла (результат `#_SELECTED_FILE`, `#_SELECTED_DIRECTORY`). На Android нет |
+| grid | Exact | не задан | **не генерировать**: внутренний тест Windows (окно «Grid Sample»), на Android нет |
+| db_path | Exact | не задан | **только Windows, по коду**: пишет полный путь текущей базы в `#_database_path` |
+| db_exists | Exact | не задан | **только Windows, по коду**: `db_exists <alias>`, результат `#_database_exists` (1/0), проверяет зарегистрированный псевдоним |
+| db_current | Exact | не задан | **только Windows, по коду**: пишет имя текущей базы в `#_database` |
+| installed_list | Exact | не задан | **не генерировать**: ни в Windows-, ни в Android-коде не найдено |
 | notification_schedule | Exact | notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact\|inexact repeat=daily\|weekly db=NAME sql="SELECT ..." skip_empty=1 | пример |
 | notification_cancel | Exact | notification_cancel id=ID | пример |
 | notification_refresh | Exact | notification_refresh | пример |
