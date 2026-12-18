@@ -491,3 +491,17 @@
 | string.regex_replace | regex_replace | 3 | текст |
 | string.pad_left | pad_left | 2..3 | текст |
 | string.pad_right | pad_right | 2..3 | текст |
+
+## Блоки (структура скрипта)
+
+Блок начинается своим словом и закрывается словом `END` (для SECTION и ACTION подходит любое `END...`, для MENU, LIST, FORM, DIALOG, POPUPMENU закрывающее слово совпадает с именем блока или его началом). SCENE особый: `SCENE=<имя>` открывает, `END SCENE` закрывает; сцена также заканчивается там, где начинается следующая, и в конце файла, поэтому опечатка в последнем `END SCENE` не ломает скрипт. Слова, начинающиеся с начала имени блока, воспринимаются как блок, поэтому имена команд не должны так начинаться (например `dial` раньше путалось с DIALOG; теперь DIALOG требует полного слова `dialog`).
+
+| Блок | Начало | Конец |
+|---|---|---|
+| SECTION | sec (Prefix) | sec (Prefix) |
+| ACTION | act (Prefix) | act (Prefix) |
+| MENU | menu (Prefix) | menu (Exact) |
+| LIST | list (Prefix) | list (Exact) |
+| DIALOG | dialog (Exact) | dia (Prefix) |
+| FORM | form (Prefix) | form (Exact) |
+| POPUPMENU | popupmenu (Prefix) | popupmenu (Exact) |

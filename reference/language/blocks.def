@@ -16,6 +16,6 @@ SECTION;sec;Prefix;sec;Prefix
 ACTION;act;Prefix;act;Prefix
 MENU;menu;Prefix;menu;Exact
 LIST;list;Prefix;list;Exact
-DIALOG;dia;Prefix;dia;Prefix
+DIALOG;dialog;Exact;dia;Prefix
 FORM;form;Prefix;form;Exact
 POPUPMENU;popupmenu;Prefix;popupmenu;Exact
