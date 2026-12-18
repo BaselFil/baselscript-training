@@ -29,7 +29,7 @@ get_screen_height;screen_height|get_height_screen|height_screen;*;None
 get_height_virtual;height_virtual|get_virtual_height|virtual_height;*;None
 get_width_virtual;width_virtual|get_virtual_width|virtual_width;*;None
 get_screen_resolution;screen_resolution|get_resolution|resolution;*;None
-message;get_message;2;None
+message;get_message;2..*;None
 message_lower;get_message_lower|message_to_lower|get_message_to_lower;*;None
 message_upper;get_message_upper|message_to_upper|get_message_to_upper;*;None
 value;get_value;*;None

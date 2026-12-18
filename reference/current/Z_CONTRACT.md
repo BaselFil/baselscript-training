@@ -214,7 +214,7 @@
 | get_height_virtual | height_virtual, get_virtual_height, virtual_height | * | текст |
 | get_width_virtual | width_virtual, get_virtual_width, virtual_width | * | текст |
 | get_screen_resolution | screen_resolution, get_resolution, resolution | * | текст |
-| message | get_message | 2 | пример |
+| message | get_message | 2..* | пример |
 | message_lower | get_message_lower, message_to_lower, get_message_to_lower | * | текст |
 | message_upper | get_message_upper, message_to_upper, get_message_to_upper | * | текст |
 | value | get_value | * | текст |
