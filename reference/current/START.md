@@ -1,4 +1,4 @@
-# BaselScript: current reference (2026-12-16)
+# BaselScript: current reference (2026-12-21)
 
 READ THIS FIRST. This layer is newer than the rest of the repository (2026-09-02).
 Where it conflicts with `semantics/`, `patterns/` or older examples, this layer wins.
@@ -14,6 +14,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - location, GPS, "where am I", parking, distance: F_NOTIFY_TIMERS.md + BASELSCRIPT_REFERENCE.md (get_location, start_compass)
 - sensors, camera, contacts, internet: K_DEVICE.md
 - reminders, notifications: F_NOTIFY_TIMERS.md
+- texts in several languages, translation, TEXTS block, language menu: L_DICTIONARY.md
 
 
 ## What BaselScript can do (one line each; details in the files)
@@ -27,7 +28,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - Documents: create_pdf, show_pdf (in BASELSCRIPT_REFERENCE.md)
 - Graphics and charts: draw, canvas, CHART_* (G_GRAPHICS.md)
 - Security: CRYPTO_*, SQL_SECURITY_* (H_SECURITY.md)
-- Texts in several languages: dictionary (L_DICTIONARY.md)
+- Texts in several languages: `TEXTS ... END` block in the script, common words from the app texts `system/texts` (L_DICTIONARY.md). Never `if #config_language ==` branches, never `_dictionary` / `_mydictionary`
 - Strings, math, dates, arrays, hash arrays: 280+ functions (I_FUNCTIONS.md, J_ARRAYS.md, Z_CONTRACT.md)
 Android-only features do nothing on Windows; see K_DEVICE.md.
 
@@ -56,7 +57,7 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/J_ARRAYS.md
 - устройство, датчики, камера, контакты, сеть
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/K_DEVICE.md
-- словарь и языки
+- тексты на разных языках: блок TEXTS, тексты приложения
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/L_DICTIONARY.md
 - обязательные правила, читать всегда
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/M_RULES.md

@@ -5,7 +5,7 @@
 
 === ФАЙЛ START.md ===
 
-# BaselScript: current reference (2026-12-16)
+# BaselScript: current reference (2026-12-21)
 
 READ THIS FIRST. This layer is newer than the rest of the repository (2026-09-02).
 Where it conflicts with `semantics/`, `patterns/` or older examples, this layer wins.
@@ -21,6 +21,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - location, GPS, "where am I", parking, distance: F_NOTIFY_TIMERS.md + BASELSCRIPT_REFERENCE.md (get_location, start_compass)
 - sensors, camera, contacts, internet: K_DEVICE.md
 - reminders, notifications: F_NOTIFY_TIMERS.md
+- texts in several languages, translation, TEXTS block, language menu: L_DICTIONARY.md
 
 
 ## What BaselScript can do (one line each; details in the files)
@@ -34,7 +35,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - Documents: create_pdf, show_pdf (in BASELSCRIPT_REFERENCE.md)
 - Graphics and charts: draw, canvas, CHART_* (G_GRAPHICS.md)
 - Security: CRYPTO_*, SQL_SECURITY_* (H_SECURITY.md)
-- Texts in several languages: dictionary (L_DICTIONARY.md)
+- Texts in several languages: `TEXTS ... END` block in the script, common words from the app texts `system/texts` (L_DICTIONARY.md). Never `if #config_language ==` branches, never `_dictionary` / `_mydictionary`
 - Strings, math, dates, arrays, hash arrays: 280+ functions (I_FUNCTIONS.md, J_ARRAYS.md, Z_CONTRACT.md)
 Android-only features do nothing on Windows; see K_DEVICE.md.
 
@@ -63,7 +64,7 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/J_ARRAYS.md
 - устройство, датчики, камера, контакты, сеть
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/K_DEVICE.md
-- словарь и языки
+- тексты на разных языках: блок TEXTS, тексты приложения
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/L_DICTIONARY.md
 - обязательные правила, читать всегда
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/M_RULES.md
@@ -175,6 +176,12 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
     из 329 рабочих скриптов; у каждой команды указано, в каком примере она встречается.
     Команды, помеченные там `(?)`, не подтверждены ни одним старым примером.
 
+## Тексты на разных языках (21.12.2026)
+
+34. **Тексты скрипта на нескольких языках — только в блоке `TEXTS ... END`**, ключ становится
+    переменной (`t_won` → `#t_won`). Не писать ветки `if #config_language == ...` с текстами.
+    Общие слова не переводить, а ссылаться: `t_save @|_save`. Файлов `_dictionary`, `_mydictionary`
+    и поля `#config_texts` больше нет. Подробно: L_DICTIONARY.md.
 
 
 === ФАЙЛ BASELSCRIPT_REFERENCE.md ===
@@ -202,6 +209,33 @@ geschriebenen Skripten steht und von keinem alten Beispiel bestaetigt wird.
 4. Ein Bild in einer Liste ist `tile=item typ=image`, in einer Form `tile=image text=NAME
    directory=MAPPE`. Der Dateiname steht in `text=`, nicht in einem `file=`.
 
+## Texte in mehreren Sprachen: TEXTS
+
+Seit den App-Versionen vom 19.12.2026 (Windows und Android). Jedes Skript mit Texten in
+mehreren Sprachen nimmt TEXTS, nie `if #config_language == ...` und nie Sprach-Sektionen, die nur
+Texte setzen. Ausfuehrlich: `semantics/02_structure.md`, Abschnitt 21. Beispiele: `TEXTS_TEST.script`,
+`words.script`, `07_11_compass_my_places.script`.
+
+```baselscript
+TEXTS
+    t_title   ENG="My places"  GER="Meine Orte"  RUS="Мои места"  ESP="Mis lugares"
+    t_hint    ENG="Touch a place"
+              GER="Tippe auf einen Ort"
+    t_save    @|_save
+END
+```
+
+- Eine Zeile je Schluessel: `schluessel LANG="text" ...`; eine Zeile, die mit `LANG="..."`
+  beginnt, setzt den Schluessel darueber fort. Text in doppelten Anfuehrungszeichen, ohne `"` darin.
+- Beim Laden wird jeder Schluessel eine Variable: `t_title` -> `#t_title` (`text=#t_title`,
+  `message`, `$concat`, `if`). Werte nicht selbst zuweisen; Praefix `t_` nehmen.
+- Sprache: `#config_language`; fehlt sie in einer Zeile, gilt ENG, dann die erste Sprache der Zeile.
+  `TEXTS language=#var` oder `TEXTS language=GER` legt sie fest.
+- `schluessel @|_key` holt den Text aus den Texten der App (`system/texts/texts_XXX`); gleiche
+  Schreibweise wie `@key` in Skripten. Gemeinsame Woerter (save, cancel, back) immer so, nicht
+  selbst uebersetzen. Ein unbekannter Schluessel ist ein Fehler.
+- Der Block steht am besten vor der ersten SCENE und endet mit `END`. Mehrere Bloecke sind erlaubt.
+- `_dictionary`, `_mydictionary` und `#config_texts` gibt es nicht mehr; nie erzeugen.
 ## Befehle
 
 ### algorithm - 2x
@@ -1954,6 +1988,7 @@ geschriebenen Skripten steht und von keinem alten Beispiel bestaetigt wird.
 - `#_x` (4x)
 - `#_y` (5x)
 
+
 === ФАЙЛ A_SQL.md ===
 
 # BaselScript: справочник. A. SQL
@@ -1993,7 +2028,6 @@ geschriebenen Skripten steht und von keinem alten Beispiel bestaetigt wird.
 3. Новые столбцы в старой базе добавляются `SQL_ENSURE_COLUMN`; старые строки получают NULL, а `WHERE(col IS NULL)` в UPDATE не заработал, обходить через `CASE` в SELECT.
 4. `SQL_ENSURE` и `SQL_ENSURE_COLUMN` легко перепутать: разные команды.
 5. Команды SQL_SECURITY_* (ключ доступа, защищённые скрипты) работают с системной базой и не требуют `db_use`.
-
 
 
 === ФАЙЛ B_FILES.md ===
@@ -2845,65 +2879,87 @@ QR-код / штрихкод и отпечаток пальца (биометр�
 
 === ФАЙЛ L_DICTIONARY.md ===
 
-# BaselScript: справочник. L. Словарь и тексты на разных языках
+# BaselScript: справочник. L. Тексты на разных языках: TEXTS и тексты приложения
 
-Метки: **[код]** прочитано в исходниках (Config.cs, Functions.cs, 06.12.2026), **[запуск]** проверено запуском.
+Метки: **[код]** прочитано в исходниках (BaselScript.Core, 20.12.2026), **[запуск]** проверено запуском (Windows и Android, 19.–20.12.2026).
+Версии приложения от 20.12.2026 и новее. Подробно: `reference/semantics/02_structure.md`, раздел 21.
 
-## Главное правило
-Надписи программы (кнопки, меню, заголовки, сообщения) не пишутся в скрипте готовым текстом, а берутся из словаря по короткому английскому ключу. Тогда одно и то же приложение показывает тексты на языке, выбранном в настройках (`#config_language`). [код]
+## Главное правило: один текст, одно место
+| Текст | Где он живёт |
+|---|---|
+| Тексты одного скрипта (заголовки, подсказки, вопросы) | блок `TEXTS ... END` в этом скрипте |
+| Общие слова и сообщения интерпретатора (save, cancel, back, дни недели) | тексты приложения `system/texts/texts_XXX` |
+| Данные, которые меняются при работе (категории, названия товаров) | база данных или файл приложения |
 
-## Как взять текст из словаря
-| Запись | Результат для ключа `save` (немецкий) | Где использовать |
-|---|---|---|
-| `@|_save` | `Speichern` (первая буква большая) | `text=` у `tile=`, `title=` у `SCENE` — **основной вариант** |
-| `@save` | `speichern` (как в словаре) | присваивание `#x=@save` |
-| `@_save` | `speichern` (всё строчными) | |
-| `@|save` | `SPEICHERN` (всё заглавными) | |
-| `$get_message(#config_language,"save")` | `speichern` | внутри выражений, `$concat`, `message` |
+Никогда не писать `if #config_language == GER` с готовыми текстами в ветках и не делать секции языков, которые только присваивают тексты. [код]
 
-`SCENE=1 title=@|_key` работает. [запуск, Windows]
+## Блок TEXTS
+```
+TEXTS
+    t_title   ENG="My places"  GER="Meine Orte"  RUS="Мои места"  ESP="Mis lugares"
+    t_hint    ENG="Touch a place to see the direction"
+              GER="Tippe auf einen Ort, um die Richtung zu sehen"
+              RUS="Коснитесь места, чтобы увидеть направление"
+    t_save    @|_save
+    t_cancel  @|_cancel
+END
 
-## Числа и имена внутри текста: `{1}`, `{2}`
-В тексте словаря ставятся места `{1}`, `{2}`, …, значения передаются после ключа:
+SCENE=1 title=#t_title
+```
+- Одна строка на ключ: `ключ LANG="текст" LANG="текст" ...`. Ключ `[A-Za-z_][A-Za-z0-9_]*`, LANG — код языка (ENG, GER, RUS, ESP, BUL, UKR, ...). Текст в двойных кавычках, без `"` внутри.
+- Строка, которая начинается с `LANG="..."`, продолжает ключ выше; ключ может стоять в строке один. Строки держать около 100 знаков.
+- При загрузке скрипта каждый ключ становится обычной переменной: `t_title` → `#t_title`. Работает везде, где работает переменная: `text=#t_title`, `title=#t_title`, `message`, `$concat`, `if`. [запуск]
+- Язык: `#config_language`. Если языка в строке нет: английский, потом первый язык строки.
+- `TEXTS language=#var` берёт язык из переменной (пустая = `#config_language`), `TEXTS language=GER` задаёт его жёстко.
+- Значения ставятся заново при каждой загрузке скрипта (и после `call scene=`): ключам давать префикс `t_` и не присваивать им ничего.
+- Блок лучше ставить до первой SCENE; можно и внутри сцены между блоками или в конце файла. Блоков может быть несколько, поздний ключ заменяет ранний. Блок кончается первой строкой `END`.
+- `//`-комментарии и пустые строки внутри разрешены. Неверная строка, строка с текстом до первого ключа, ключ без текста — ошибка проверки.
+- Старые версии приложения (до 19.12.2026) скрипт с TEXTS не принимают.
+
+Рабочие примеры: `TEXTS_TEST.script`, `words.script`, `07_11_compass_my_places.script`, `22_2_habit_tracker.script`, `blood_pressure.script`.
+
+## Ссылки на тексты приложения внутри TEXTS
+`ключ @|_key_приложения` берёт текст из `system/texts` вместо своего перевода. Результат — та же переменная (`#t_save`).
+- Общие слова (save, cancel, back, delete, edit, add, yes, no, next, search, settings, select, copy, file, name, date, value, sum, title, menu, help, start) не переводить заново, а ссылаться на них.
+- Если смысл другой (в приложении `Anzahl`, а скрипту нужно `Menge`), текст остаётся в TEXTS.
+- Ключа нет в текстах приложения — ошибка проверки. У ключа либо ссылка, либо свои тексты, не то и другое.
+
+## Тексты приложения напрямую (без TEXTS)
+| Запись | Результат для ключа `save` (немецкий) |
+|---|---|
+| `@|_save` | `Speichern` (первая буква большая) |
+| `@save` | как в файле текстов |
+| `@_save` | всё строчными |
+| `@|save` | ВСЁ ЗАГЛАВНЫМИ |
+| `$get_message(#config_language,"save")` | внутри выражений, `$concat`, `message` |
+
+Числа и имена внутри текста: места `{1}`, `{2}`, значения после ключа:
 ```
 message $get_message(#config_language,"file_restored",#file)
-// словарь: file_restored;File {1} was restored;Datei {1} wurde wiederhergestellt;...
+// system/texts/texts_ENG: file_restored=File {1} was restored
 ```
-Не склеивать фразу из кусков через `$concat`: в немецком и английском порядок слов разный. Сокращения `@...` значений не принимают, только `$get_message`. Так же работают `$get_message_lower` и `$get_message_upper`. [код]
+Сокращения `@...` значений не принимают. Так же работают `$get_message_lower`, `$get_message_upper`. [код]
 
-## Если ключа или перевода нет
-Порядок поиска: язык из `#config_language` → английский → сам ключ (без `?`). Пустая колонка считается отсутствующим переводом, тогда показывается английский. Недостающий ключ пишется один раз в LOG, если `#config_log = 1`. [код]
+## Как устроены тексты приложения
+- Один файл на язык: `system/texts/texts_ENG`, `texts_GER`, `texts_RUS`, ... (сейчас 12 языков). Строка `ключ=текст`, `language_name=` — имя языка в списке. Новый язык — новый файл, без изменений движка и скриптов.
+- Свои тексты пользователя: `MYDATA/system/texts/texts_XXX`, только изменённые строки; они важнее.
+- Порядок поиска: нужный язык → английский → сам ключ.
+- Строки с `//` — комментарии; `//-ключ=текст` — текст, который больше нигде не используется: такой ключ не брать.
+- Новое общее слово добавляется во все файлы `system/texts`. Тексты одного скрипта туда не кладутся.
+- `reload dictionary` читает файлы `system/texts` заново.
+- Скрипт `_texts` показывает, чего не хватает, меняет тексты на ходу и добавляет язык с помощью ИИ-чата.
 
-## Готовые системные ключи: использовать, а не выдумывать
-Для обычных слов ключи уже есть на всех языках:
-`save`, `cancel`, `back`, `delete`, `edit`, `add`, `yes`, `no`, `next`, `search`, `settings`, `select`, `copy`, `file`, `name`, `date`, `value`, `sum`, `title`, `menu`, `help`, `start`.
-Пример: `tile=button text=@|_save act=save`.
+Функции [код]:
+- `$get_languages(directory,file)` пишет `code;name;missing;`, возвращает число записей. Меню языков не писать вручную: LIST из `$get_languages`, см. `_setting_language.script`.
+- `$get_messages(language,directory,file)` пишет `key;english;text;state;` (state: ok, own, missing).
+- `$set_message(language,key,text)` сохраняет свой текст, `""` удаляет его; результат 1 или 0.
+- `$get_language_task(code,name)` кладёт задание на перевод для ИИ в `#_language_task`, возвращает число текстов (не больше 300; 0 — нечего или неверный код).
+- `$import_messages(code,name,directory,file)` проверяет ответ ИИ и сохраняет хорошие строки как свои тексты; `#_import_status` = ok, code, task или пусто; ещё `#_import_missing`, `#_import_wrong`, `#_import_unknown`, `#_import_keys`.
 
-## Свои тексты приложения: `_mydictionary`
-Файл `MYDATA/system/_mydictionary`. Одна строка на ключ, разделитель `;`, в конце `;`:
-```
-ключ;ENG;GER;ESP;POR;ITA;FRA;CHI;KOR;JAP;RUS;
-shop_title;Shopping list;Einkaufsliste;;;;;;;;;
-shop_items;{1} items;{1} Artikel;;;;;;;;;
-```
-- Достаточно английской и нужной колонки, пустые колонки получают английский текст.
-- Ключ: латиница строчными, цифры, `_`. **Начинать с префикса приложения** (`shop_`, `med_`): ключ из `_mydictionary` заменяет одноимённый системный ключ во всей программе. [код]
-- В тексте нельзя `;` и переводы строк. Фигурные скобки только для `{1}`, `{2}`.
-- Системный словарь `system/_dictionary` не менять: его заменяет обновление программы.
-
-## Как устроен словарь (для понимания, не для скриптов)
-Читается при старте в три слоя [код]:
-1. `MYDATA/system/_dictionary`: копия пользователя (правится скриптом `_dictionary_support`), имеет приоритет;
-2. `system/_dictionary` программы (Windows) или Assets (Android): добавляет только ключи, которых нет в 1. Новые ключи новой версии появляются сами;
-3. `MYDATA/system/_mydictionary`: свои тексты, поверх всего.
-
-Порядок языков в колонках задаёт `_dictionary_columns`.
-
-## Чего не делать
-- Не писать `if #config_language == GER` с готовыми текстами в каждой ветке.
-- Не склеивать фразу из кусков (`$concat(#t1," ",#n," ",#t2)`), а брать один ключ с `{1}`.
-- Не сравнивать результат с `"?"`, чтобы узнать, есть ли ключ: `?` больше не добавляется.
-- Не использовать системные ключи для своих смыслов: завести свой ключ с префиксом.
+## Чего больше нет (никогда не генерировать)
+- Файлы `system/_dictionary`, `MYDATA/system/_mydictionary`, `_dictionary_columns`, скрипт `_dictionary_support`, поле `#config_texts`, `reload file=_dictionary`. Их заменили TEXTS и `system/texts/texts_XXX` (20.12.2026).
+- Не склеивать фразу из кусков (`$concat(#t1," ",#n," ",#t2)`): одна строка TEXTS или ключ с `{1}`.
+- Не сравнивать результат с `"?"`, чтобы узнать, есть ли ключ.
 
 
 === ФАЙЛ Z_CONTRACT.md ===
@@ -3124,9 +3180,14 @@ shop_items;{1} items;{1} Artikel;;;;;;;;;
 | get_height_virtual | height_virtual, get_virtual_height, virtual_height | * | текст |
 | get_width_virtual | width_virtual, get_virtual_width, virtual_width | * | текст |
 | get_screen_resolution | screen_resolution, get_resolution, resolution | * | текст |
-| message | get_message | 2 | пример |
+| message | get_message | 2..* | пример |
 | message_lower | get_message_lower, message_to_lower, get_message_to_lower | * | текст |
 | message_upper | get_message_upper, message_to_upper, get_message_to_upper | * | текст |
+| get_languages |  | 2 | языки приложения в файл `code;name;missing;`, см. L_DICTIONARY.md |
+| get_messages |  | 3 | тексты языка в файл `key;english;text;state;` |
+| set_message |  | 3 | свой текст (language,key,text), "" удаляет |
+| get_language_task |  | 2 | задание на перевод для ИИ в `#_language_task` |
+| import_messages |  | 4 | принять перевод от ИИ, `#_import_status` |
 | value | get_value | * | текст |
 | get_default_value | default_value | 3 | текст |
 | key_length | key | * | текст |
@@ -3412,3 +3473,6 @@ shop_items;{1} items;{1} Artikel;;;;;;;;;
 | DIALOG | dialog (Exact) | dia (Prefix) |
 | FORM | form (Prefix) | form (Exact) |
 | POPUPMENU | popupmenu (Prefix) | popupmenu (Exact) |
+| TEXTS | TEXTS (строка целиком или `TEXTS language=...`) | END |
+
+TEXTS (с 19.12.2026) не входит в blocks.def: его читает загрузчик скрипта, каждый ключ становится переменной `#ключ`. Пример и правила: L_DICTIONARY.md.

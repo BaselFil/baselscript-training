@@ -50,6 +50,9 @@ POPUPMENU
 SCENE
 ```
 
+In addition, `TEXTS ... END` holds the texts of a script in several languages (see section 21).
+It is not a structural block for the validator: it is removed before validation.
+
 Do not generate validator matching tokens as source-level block names.
 
 For example, `blocks.def` contains internal matching tokens such as:
@@ -640,3 +643,122 @@ This file intentionally does not define:
 - platform-specific UI behavior.
 
 Those belong to their routed semantic categories.
+
+---
+
+## 21. TEXTS - texts of a script in several languages
+
+Status: CURRENT since the app versions of 19.12.2026 (Windows and Android).
+Verified with the shared core (BaselScript.Core): parsing, language choice, validation.
+Older installed app versions reject a script that contains TEXTS.
+
+```baselscript
+TEXTS
+    t_won   ENG="CONGRATULATIONS!"  GER="GRATULATION!"  RUS="ПОБЕДА!"  ESP="¡ENHORABUENA!"
+    t_only  ENG="only English"
+END
+```
+
+Rules:
+
+- One line per key: `key LANG="text" LANG="text" ...`. The key is `[A-Za-z_][A-Za-z0-9_]*`,
+  LANG is the language code (ENG, GER, RUS, ESP, ...). Texts are in double quotes and cannot
+  contain a double quote.
+- Long entries may continue on the next lines: a line that starts with `LANG="..."` continues
+  the key above, and a key may also stand alone in its line. Keep lines at about 100 characters:
+
+```baselscript
+TEXTS
+    t_add     ENG="+ Add"  GER="+ Neu"  RUS="+ Новое"
+    t_ntitle  ENG="Time for your activity"
+              GER="Zeit für Ihre Aktivität"
+              RUS="Пора заняться делом"
+    t_hint
+        ENG="Left: leave empty if you do not count"
+        GER="Übrig: leer lassen, wenn nicht gezählt wird"
+END
+```
+
+  A line with texts before the first key, and a key without any text, are validation errors.
+- When the script is loaded, every key becomes a normal variable: `t_won` -> `#t_won`.
+  It works everywhere a variable works (`text=#t_won`, `$concate(...)`, `if`, `message`).
+- Language: `#config_language`. A language missing in a line falls back to ENG, then to the
+  first language of the line.
+- `TEXTS language=#var` takes the language from a variable (empty variable = `#config_language`);
+  `TEXTS language=GER` fixes the language.
+- The values are set again each time the script is loaded, also after `call scene=`. A value
+  changed by the script can therefore be overwritten: give the keys a prefix such as `t_` and
+  do not assign to them.
+- The block may stand anywhere: before the first SCENE (recommended), inside a SCENE between
+  blocks, or at the end of the file. Several blocks are allowed; a later key replaces an earlier one.
+- The block ends at the first line that is only `END`; no other block may be nested inside.
+- Comments (`//`) and empty lines are allowed inside the block. A wrong line is a validation error.
+
+### References to the dictionary
+
+Status: CURRENT since the app versions of 20.12.2026 (Windows and Android).
+
+```baselscript
+TEXTS
+    t_save    @|_save
+    t_cancel  @|_cancel
+    t_title   ENG="My places"  GER="Meine Orte"  RUS="Мои места"  ESP="Mis lugares"
+END
+```
+
+- `key @|_dictionary_key` takes the text from the texts of the app (`system/texts`) instead of own translations. The result is
+  the same variable: `#t_save`.
+- The spelling is the same as in scripts: `@key` as in the dictionary, `@_key` lower case,
+  `@|key` UPPER CASE, `@|_key` first letter in upper case.
+- A key that is not in the dictionary is a validation error. A key has either a reference or own
+  texts, never both. The reference stands in the same line as the key.
+
+### One text, one place
+
+The interpreter is an application like every script: it speaks several languages too, and
+`system/texts` holds its texts (called "the dictionary" below). Every application keeps its own texts, common words are borrowed:
+
+| Text | Place |
+|---|---|
+| Common words and messages of the interpreter (save, cancel, back, days of the week) | `system/texts/texts_XXX` |
+| Everything that belongs to one script (titles, hints, questions) | `TEXTS` of this script |
+| Data that changes while the app is used (categories, names of goods) | database or file of the app |
+
+- Never write the translation of a word into TEXTS when the dictionary has it with the same meaning:
+  use a reference. If the meaning differs (dictionary `Anzahl`, the script needs `Menge`), the text
+  stays in TEXTS.
+- A word that several scripts need belongs into the dictionary, in every language that has a file in `system/texts`.
+- Texts of one script do not belong into the dictionary.
+- Labels of buttons and messages never go into a database: the message that the database cannot be
+  opened is needed without the database. What the user has typed is not translated.
+
+### Texts of the app in files
+
+Status: CURRENT since the app versions of 20.12.2026. The only source for `@key`, `$get_message` and
+references in TEXTS. The old files `_dictionary` and `_mydictionary` and the field `#config_texts`
+no longer exist; never generate them.
+
+- One file per language: `system/texts/texts_ENG`, `texts_GER` ... A line is `key=text`;
+  `language_name=` is the name in the language list. A new language is a new file, no change in
+  engine or scripts.
+- Own texts of the user: `MYDATA/system/texts/texts_XXX`, only the changed lines; they win.
+- Order: wanted language, English, the key itself. Another language than the one of the app is loaded
+  when it is needed for the first time, for example by `$get_message("GER","save")`.
+- A new common word must be added to every file in `system/texts`.
+- Lines that start with `//` are comments. `//-key=text` is a text that nothing uses any more; do not use such a key.
+- The script `_texts` shows what is missing, changes texts while the app is running and adds a language
+  with the help of an AI chat.
+- `$get_languages(directory,file)` writes `code;name;missing;`, `$get_messages(language,directory,file)`
+  writes `key;english;text;state;` (state ok, own, missing), both return the number of records.
+  `$set_message(language,key,text)` stores an own text, "" removes it; result 1 or 0.
+- `$get_language_task(code,name)` puts a translation task for an AI into `#_language_task` and returns the
+  number of texts (at most 300, 0 = nothing missing or wrong code).
+  `$import_messages(code,name,directory,file)` checks the answer, stores the good lines as own texts and
+  returns their number; `#_import_status` is ok, code, task or empty, further `#_import_missing`,
+  `#_import_wrong`, `#_import_unknown`, `#_import_keys`.
+- A menu of languages is never written by hand: make a LIST from `$get_languages`, see
+  `_setting_language.script`.
+Use TEXTS instead of `if #config_language == ...` branches or language sections that only assign
+texts.
+
+Reference scripts: `TEXTS_TEST.script`, `words.script`.

@@ -5,7 +5,7 @@
 
 === ФАЙЛ START.md ===
 
-# BaselScript: current reference (2026-12-16)
+# BaselScript: current reference (2026-12-21)
 
 READ THIS FIRST. This layer is newer than the rest of the repository (2026-09-02).
 Where it conflicts with `semantics/`, `patterns/` or older examples, this layer wins.
@@ -21,6 +21,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - location, GPS, "where am I", parking, distance: F_NOTIFY_TIMERS.md + BASELSCRIPT_REFERENCE.md (get_location, start_compass)
 - sensors, camera, contacts, internet: K_DEVICE.md
 - reminders, notifications: F_NOTIFY_TIMERS.md
+- texts in several languages, translation, TEXTS block, language menu: L_DICTIONARY.md
 
 
 ## What BaselScript can do (one line each; details in the files)
@@ -34,7 +35,7 @@ Where it conflicts with `semantics/`, `patterns/` or older examples, this layer 
 - Documents: create_pdf, show_pdf (in BASELSCRIPT_REFERENCE.md)
 - Graphics and charts: draw, canvas, CHART_* (G_GRAPHICS.md)
 - Security: CRYPTO_*, SQL_SECURITY_* (H_SECURITY.md)
-- Texts in several languages: dictionary (L_DICTIONARY.md)
+- Texts in several languages: `TEXTS ... END` block in the script, common words from the app texts `system/texts` (L_DICTIONARY.md). Never `if #config_language ==` branches, never `_dictionary` / `_mydictionary`
 - Strings, math, dates, arrays, hash arrays: 280+ functions (I_FUNCTIONS.md, J_ARRAYS.md, Z_CONTRACT.md)
 Android-only features do nothing on Windows; see K_DEVICE.md.
 
@@ -63,7 +64,7 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/J_ARRAYS.md
 - устройство, датчики, камера, контакты, сеть
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/K_DEVICE.md
-- словарь и языки
+- тексты на разных языках: блок TEXTS, тексты приложения
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/L_DICTIONARY.md
 - обязательные правила, читать всегда
   https://raw.githubusercontent.com/BaselFil/baselscript-training/main/reference/current/M_RULES.md
@@ -175,6 +176,12 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
     из 329 рабочих скриптов; у каждой команды указано, в каком примере она встречается.
     Команды, помеченные там `(?)`, не подтверждены ни одним старым примером.
 
+## Тексты на разных языках (21.12.2026)
+
+34. **Тексты скрипта на нескольких языках — только в блоке `TEXTS ... END`**, ключ становится
+    переменной (`t_won` → `#t_won`). Не писать ветки `if #config_language == ...` с текстами.
+    Общие слова не переводить, а ссылаться: `t_save @|_save`. Файлов `_dictionary`, `_mydictionary`
+    и поля `#config_texts` больше нет. Подробно: L_DICTIONARY.md.
 
 
 === ФАЙЛ BASELSCRIPT_REFERENCE.md ===
@@ -202,6 +209,33 @@ geschriebenen Skripten steht und von keinem alten Beispiel bestaetigt wird.
 4. Ein Bild in einer Liste ist `tile=item typ=image`, in einer Form `tile=image text=NAME
    directory=MAPPE`. Der Dateiname steht in `text=`, nicht in einem `file=`.
 
+## Texte in mehreren Sprachen: TEXTS
+
+Seit den App-Versionen vom 19.12.2026 (Windows und Android). Jedes Skript mit Texten in
+mehreren Sprachen nimmt TEXTS, nie `if #config_language == ...` und nie Sprach-Sektionen, die nur
+Texte setzen. Ausfuehrlich: `semantics/02_structure.md`, Abschnitt 21. Beispiele: `TEXTS_TEST.script`,
+`words.script`, `07_11_compass_my_places.script`.
+
+```baselscript
+TEXTS
+    t_title   ENG="My places"  GER="Meine Orte"  RUS="Мои места"  ESP="Mis lugares"
+    t_hint    ENG="Touch a place"
+              GER="Tippe auf einen Ort"
+    t_save    @|_save
+END
+```
+
+- Eine Zeile je Schluessel: `schluessel LANG="text" ...`; eine Zeile, die mit `LANG="..."`
+  beginnt, setzt den Schluessel darueber fort. Text in doppelten Anfuehrungszeichen, ohne `"` darin.
+- Beim Laden wird jeder Schluessel eine Variable: `t_title` -> `#t_title` (`text=#t_title`,
+  `message`, `$concat`, `if`). Werte nicht selbst zuweisen; Praefix `t_` nehmen.
+- Sprache: `#config_language`; fehlt sie in einer Zeile, gilt ENG, dann die erste Sprache der Zeile.
+  `TEXTS language=#var` oder `TEXTS language=GER` legt sie fest.
+- `schluessel @|_key` holt den Text aus den Texten der App (`system/texts/texts_XXX`); gleiche
+  Schreibweise wie `@key` in Skripten. Gemeinsame Woerter (save, cancel, back) immer so, nicht
+  selbst uebersetzen. Ein unbekannter Schluessel ist ein Fehler.
+- Der Block steht am besten vor der ersten SCENE und endet mit `END`. Mehrere Bloecke sind erlaubt.
+- `_dictionary`, `_mydictionary` und `#config_texts` gibt es nicht mehr; nie erzeugen.
 ## Befehle
 
 ### algorithm - 2x

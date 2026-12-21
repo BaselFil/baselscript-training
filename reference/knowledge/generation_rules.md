@@ -97,6 +97,14 @@ write_record file=<file>
 Add `dir=` / other documented file options only when needed. Do not generate `values=(...)` or
 `fields=(...)` for `write_record`.
 
+## Texts in several languages
+
+Texts of a script in several languages go into one `TEXTS ... END` block (`reference/current/L_DICTIONARY.md`,
+`reference/semantics/02_structure.md` section 21), not into `if #config_language == ...` branches and not into
+new keys of `system/texts`. Common words (save, cancel, back) are not translated again: refer to the app texts,
+`t_save @|_save`. Never generate `_dictionary`, `_mydictionary`, `_dictionary_columns` or `#config_texts`: they no longer exist.
+Scripts with TEXTS need an app version from 20.12.2026 or later.
+
 ## Explicit non-generation list
 
 Note (2026-12-18): this list is outdated. By the Android code, `vibrate` and `mail` DO exist (see reference/current/Z_CONTRACT.md); `open`, `grid`, `pdf`, `db_current`, `db_path`, `db_exists` were not found in the Android code and stay forbidden. Where this list and Z_CONTRACT.md differ, Z_CONTRACT.md wins.

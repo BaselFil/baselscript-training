@@ -130,6 +130,19 @@ CHART_VALUES_FROM_ARRAY
 CHART_VALUES
 ```
 
+## Texts from variables (TEXTS)
+
+Titles, series names and labels may be variables, so a chart can be multilingual:
+
+```baselscript
+CHART_SET title=#t_title subtitle=#t_sub
+CHART_VALUES_FROM_FILE file=#file_name record=(#date:#t_date,#columnA:#t_apples) header=yes
+CHART_LABELS_FROM_ARRAY #labels_array=(#t_v1,#t_v2,#t_v3)
+```
+
+- Variables in `record=(#col:#name)` and in the label list need an app version from 19.12.2026 or later.
+- Series names must not contain `;`.
+- Working examples: BARS2, LINE2, PIE2.
 ## Generation rules
 
 - prefer high-level CHART actions for chart requests;

@@ -217,6 +217,11 @@
 | message | get_message | 2..* | пример |
 | message_lower | get_message_lower, message_to_lower, get_message_to_lower | * | текст |
 | message_upper | get_message_upper, message_to_upper, get_message_to_upper | * | текст |
+| get_languages |  | 2 | языки приложения в файл `code;name;missing;`, см. L_DICTIONARY.md |
+| get_messages |  | 3 | тексты языка в файл `key;english;text;state;` |
+| set_message |  | 3 | свой текст (language,key,text), "" удаляет |
+| get_language_task |  | 2 | задание на перевод для ИИ в `#_language_task` |
+| import_messages |  | 4 | принять перевод от ИИ, `#_import_status` |
 | value | get_value | * | текст |
 | get_default_value | default_value | 3 | текст |
 | key_length | key | * | текст |
@@ -502,3 +507,6 @@
 | DIALOG | dialog (Exact) | dia (Prefix) |
 | FORM | form (Prefix) | form (Exact) |
 | POPUPMENU | popupmenu (Prefix) | popupmenu (Exact) |
+| TEXTS | TEXTS (строка целиком или `TEXTS language=...`) | END |
+
+TEXTS (с 19.12.2026) не входит в blocks.def: его читает загрузчик скрипта, каждый ключ становится переменной `#ключ`. Пример и правила: L_DICTIONARY.md.

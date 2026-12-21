@@ -81,6 +81,31 @@ Do not assume that Android gives BaselScript unrestricted direct filesystem acce
 
 Removed standalone `open` must not be reintroduced as a generic picker action.
 
+## Editing a file in another editor
+
+```baselscript
+SECTION edit_note
+    edit_file file=note.txt dir=#_directory_my_files sec=after_edit
+    if #_device_result != 1
+        message #_device_error
+    endif
+END
+
+SECTION after_edit
+    if #_edit_changed == 1
+        call scene=1
+    endif
+END
+```
+
+- The file must already exist; save it before the call.
+- Android: the user chooses one of the installed editors. Windows: the program for `.txt` files, otherwise Notepad.
+- The script does not wait. The section runs when the user comes back to BaselScript.
+- `#_edit_changed`: 1 = the content of the file changed, 0 = it did not. The script has to read the file again itself.
+- `#_device_result` / `#_device_error`: start of the editor. If the start fails, the section is not called.
+- Some Android editors open files of other apps read-only, so keep an own input field as the main way.
+- Status: compiled for both platforms 2026-12-19, not yet runtime-confirmed on a phone.
+
 ## Directories
 
 APPDIR/MYDATA and runtime directory variables must be interpreted through the platform runtime.
@@ -115,3 +140,4 @@ Generate them only from verified platform examples.
 - never invent platform APIs;
 - prefer standalone `select` for the current file-picker workflow;
 - if a feature is absent from the current shared contract, do not present a platform-only historical implementation as current language syntax without verification.
+ False

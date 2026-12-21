@@ -38,11 +38,11 @@ Do not assume these are one universal parameter model; inspect the matching use 
 Observed forms include:
 
 ```baselscript
-reload file=_dictionary
+reload dictionary
 reload _global
 ```
 
-Preserve verified project behavior. Do not invent reload targets.
+`reload dictionary` reads the files `system/texts/texts_XXX` again. Preserve verified project behavior. Do not invent reload targets.
 
 ## MERGE / REWRITE
 

@@ -1,6 +1,6 @@
 {
   "schema": "baselscript-reference-manifest-v3",
-  "reference_version": "universal-v2-2026-12-17",
+  "reference_version": "universal-v3-2026-12-21",
   "compatibility": {
     "previous_schema": "baselscript-reference-manifest-v2",
     "path_arrays_preserved": true,
