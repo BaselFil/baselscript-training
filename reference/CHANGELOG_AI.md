@@ -20,6 +20,19 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-25 values inside a text
+
+Changed:
+- current/I_FUNCTIONS.md, E_SCREEN.md, D_FLOW.md, L_DICTIONARY.md
+- semantics/08_functions_strings.md (new section), 01, 02, 20, 21 (examples)
+
+Behavioral effect:
+- Write `"text #(name)"` instead of `$concat("text ",#name)`: assignments, `message`, `trace`, `log`, `id=`, `name=`, `text=`.
+- `$concat` stays only for `@key`, function calls, a text only of `U+xxxx` codes, `~semicolon`, `~quotes`. Do not use `con`, `conc`, `concate`.
+- Not in conditions and not in `call sec=`.
+
+Reason:
+- runtime verification on Windows and Android (engines of 25.12.2026)
 ## 2026-12-19 TEXTS
 
 Changed:

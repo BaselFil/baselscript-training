@@ -183,6 +183,12 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
     Общие слова не переводить, а ссылаться: `t_save @|_save`. Файлов `_dictionary`, `_mydictionary`
     и поля `#config_texts` больше нет. Подробно: L_DICTIONARY.md.
 
+## Значения внутри текста (25.12.2026)
+
+35. **Значение вставлять прямо в текст: `"счёт #(score) из #(total)"`**, а не склеивать через
+    `$concat`. То же для имён плиток: `id="t#(k)"`. Не работает в условиях и в `call sec=`.
+    Подробно: I_FUNCTIONS.md.
+
 
 === ФАЙЛ BASELSCRIPT_REFERENCE.md ===
 
@@ -794,9 +800,9 @@ END
 
 `inexact=` `exact=` `count=` `ages=` `users=`
 
-    message_long $concat("directory ",#sub," was deleted")
+    message_long "directory #(sub) was deleted"
       -- 03_2_delete_directory, Zeile 19
-    message_long $concat("error->  directory ",#sub," not exist or the paramers are bad")
+    message_long "error->  directory #(sub) not exist or the paramers are bad"
       -- 03_2_delete_directory, Zeile 21
 
 ### music - 7x
@@ -1073,7 +1079,7 @@ END
 
 `image=` `dimension=` `dir=` `string=` `delimiter=` `array=`
 
-    split image=#image dimension=$concate(#tiles_w,"x",#tiles_h) dir = #dir
+    split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
       -- 13_3_puzzle, Zeile 82
     split string=#lat delimiter="," array=#list
       -- 25_4_transform_dictionary, Zeile 84
@@ -1320,9 +1326,9 @@ END
 
 ### trace_asis - 3x
 
-    trace_asis $concate( #FILE,"=> ",#text)
+    trace_asis "#(FILE)=> #(text)"
       -- test_script_content, Zeile 92
-    trace_asis $concate( #FILE,"=> ",#text)
+    trace_asis "#(FILE)=> #(text)"
       -- test_script_content, Zeile 98
 
 ### unique - 1x
@@ -1571,7 +1577,7 @@ END
 
 **tile=text2** (3x) `text=`
 
-    tile=text2  text=$conc(#end, " YYYY-MM-dd [HH:mm:ss]")
+    tile=text2  text="#(end) YYYY-MM-dd [HH:mm:ss]"
 
 **tile=text3** (1x) `text=`
 
@@ -1612,10 +1618,7 @@ END
 - `$change_opacity` (1x)  `$change_opacity(#_directory_images_examples,44.png,#_directory_images_examples,55_opacit`
 - `$color` (3x)  `$color(#bgcolor_and)`
 - `$compute` (2x)  `$compute(#str)`
-- `$con` (63x)  `$con(#addr,"&lang=de")`
-- `$conc` (13x)  `$conc(#begin,#line)`
-- `$concat` (290x)  `$concat("selected ",#file_name)`
-- `$concate` (299x)  `$concate(#m1, ~newline, @timer2)`
+- `$concat` (97x)  `$concat(#m1, ~newline, @timer2)`  (für Text mit Werten besser `"selected #(file_name)"`; alte Namen: con, conc, concate, string.concate)
 - `$contains` (27x)  `$contains(#first_name,  #search_sub)`
 - `$copy_directory` (1x)  `$copy_directory(APPDIR/files/music, APPDIR/MYDATA/music)`
 - `$counter_files` (10x)  `$counter_files(APPDIR/files/images/flags)`
@@ -1633,7 +1636,7 @@ END
 - `$date.days_in_month` (2x)  `$date.days_in_month(#_current_year,#_current_month)`
 - `$date.in_interval` (1x)  `$date.in_interval(#date3, #start_date, #end_date)`
 - `$date_format` (1x)  `$date_format(#dt[#index], "yyyyMMdd", "dd.MM")`
-- `$datetime` (12x)  `$datetime($concate(#analysis_start_datetime," ","00:00:00")`
+- `$datetime` (12x)  `$datetime($concat(#analysis_start_datetime," ","00:00:00")`
 - `$day_of_week` (1x)  `$day_of_week(#start_month)`
 - `$days_in_month` (1x)  `$days_in_month(#YEAR_CALENDAR, #MONTH_CALENDAR)`
 - `$decrypt` (1x)  `$decrypt(#string2,#key)`
@@ -1749,7 +1752,6 @@ END
 - `$start_with` (6x)  `$start_with(#a,"END")`
 - `$starts_with` (3x)  `$starts_with(#first_name, #search_name, lower)`
 - `$string.add_leading_symbols` (5x)  `$string.add_leading_symbols(#MONTH_CALENDAR,"0",2)`
-- `$string.concate` (1x)  `$string.concate(#str,#_selected_button_text)`
 - `$string.contains` (7x)  `$string.contains(#str,"xx")`
 - `$string.insert_separator` (1x)  `$string.insert_separator(#string," ")`
 - `$string.length` (1x)  `$string.length(#DIR)`
@@ -2203,7 +2205,7 @@ endswitch
 | return | выход из текущей секции/действия | [запуск] |
 | exit | выход из скрипта; `exit from app` закрывает программу | [код] |
 | delay | пауза | [код] |
-| message / message_short / message_long | сообщение (`message "text"`, `message $concat(...)`) | [запуск] |
+| message / message_short / message_long | сообщение (`message "text"`, `message "text #(var)"`) | [запуск] |
 | trace "текст" | строка в файл `_trace` (Windows: `C:\baselscript\_trace`); также `trace_as_is`, `trace_full` | [запуск] |
 | debug #a #b "text" | вывод переменных для отладки | [контракт] |
 | assert | `assert <условие> [message=...]` | [контракт] |
@@ -2252,7 +2254,7 @@ END
 - Источник: переменные записи `file ... record=(...)` + `read`, либо `tile=file name=ИМЯ` (файл-источник). [запуск + док]
 - `row`/`col`: строка и столбец внутри одной записи; одинаковый `row` = в одной линии; ширины сверять через `w`. [док]
 - `tile=select sec=ИМЯ`: нажатие на строку вызывает секцию; поля выбранной записи доступны как `#переменные` записи. [запуск]
-- Составной текст: секция + `$concat` + рабочая переменная, затем `tile=item text=#var`. [док]
+- Составной текст: `text="#(a) #(b)"`; в списках секция + рабочая переменная `#var="#(a) #(b)"`, затем `tile=item text=#var`. [док]
 - `LIST view имя` — модификатор `view`. Динамический список: `clear list_view=имя`, `create tile=...`, `call list=имя`. [док]
 - Кнопки внизу экрана: tile=button с `text="..."` и `sec=`; "<" обычно ведёт в `back`.
 
@@ -2369,6 +2371,8 @@ END SCENE
 Вызов: `#r=$имя(параметры)`. Функция не команда: перед именем всегда `$`. Рекомендуется писать каноническое имя, а не псевдоним.
 
 Число параметров: `*` = не ограничено/не проверяется, `2` = ровно 2, `2|4` = 2 или 4, `1..3` = от 1 до 3, `2..*` = не меньше 2, `*..2` = не больше 2. Требование: `ApplicationDatabase` = нужен `db_use`, `Canvas` = графическая сцена.
+
+**Значение внутри текста** [запуск, Windows и Android, 25.12.2026]: вместо `$concat("t",#k)` писать `"t#(k)"`. `#(имя)` в кавычках заменяется значением переменной, `#(a[#i])` элементом массива. Работает в присваивании, `message`, `trace`, `log`, `id=`, `name=`, `text=`. Не работает в условиях `if`/`while`, в `call sec=` и для ключей словаря `@key`: сначала положить значение в переменную. Внутри скобок ничего не вычислять. Длинный текст переносится знаком `\` в конце строки. Знаки юникода писать прямо в тексте; код `U+231B` раскрывается, если в тексте есть `#(имя)`. `$concat(...)` нужен только для `@key`, вызовов функций, текста из одних кодов `U+xxxx`, `~semicolon` и `~quotes`; имена `con`, `conc`, `concate`, `string.concate` устарели.
 
 Проверено запуском (MED_REMINDER и др.): `$concat(...)`, `$notification.count()`, `$current_ticks()`.
 
@@ -2908,7 +2912,7 @@ SCENE=1 title=#t_title
 ```
 - Одна строка на ключ: `ключ LANG="текст" LANG="текст" ...`. Ключ `[A-Za-z_][A-Za-z0-9_]*`, LANG — код языка (ENG, GER, RUS, ESP, BUL, UKR, ...). Текст в двойных кавычках, без `"` внутри.
 - Строка, которая начинается с `LANG="..."`, продолжает ключ выше; ключ может стоять в строке один. Строки держать около 100 знаков.
-- При загрузке скрипта каждый ключ становится обычной переменной: `t_title` → `#t_title`. Работает везде, где работает переменная: `text=#t_title`, `title=#t_title`, `message`, `$concat`, `if`. [запуск]
+- При загрузке скрипта каждый ключ становится обычной переменной: `t_title` → `#t_title`. Работает везде, где работает переменная: `text=#t_title`, `title=#t_title`, `message`, `"текст #(t_title)"`, `if`. [запуск]
 - Язык: `#config_language`. Если языка в строке нет: английский, потом первый язык строки.
 - `TEXTS language=#var` берёт язык из переменной (пустая = `#config_language`), `TEXTS language=GER` задаёт его жёстко.
 - Значения ставятся заново при каждой загрузке скрипта (и после `call scene=`): ключам давать префикс `t_` и не присваивать им ничего.
@@ -2958,7 +2962,7 @@ message $get_message(#config_language,"file_restored",#file)
 
 ## Чего больше нет (никогда не генерировать)
 - Файлы `system/_dictionary`, `MYDATA/system/_mydictionary`, `_dictionary_columns`, скрипт `_dictionary_support`, поле `#config_texts`, `reload file=_dictionary`. Их заменили TEXTS и `system/texts/texts_XXX` (20.12.2026).
-- Не склеивать фразу из кусков (`$concat(#t1," ",#n," ",#t2)`): одна строка TEXTS или ключ с `{1}`.
+- Не склеивать фразу из кусков (`"#(t1) #(n) #(t2)"`): одна строка TEXTS или ключ с `{1}`.
 - Не сравнивать результат с `"?"`, чтобы узнать, есть ли ключ.
 
 

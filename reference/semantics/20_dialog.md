@@ -31,7 +31,7 @@ DIALOG login
 END
 
 SECTION login_ok
-    message $concat("Benutzer: ",#user)
+    message "Benutzer: #(user)"
 END
 
 SECTION back

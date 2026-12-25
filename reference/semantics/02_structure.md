@@ -681,7 +681,7 @@ END
 
   A line with texts before the first key, and a key without any text, are validation errors.
 - When the script is loaded, every key becomes a normal variable: `t_won` -> `#t_won`.
-  It works everywhere a variable works (`text=#t_won`, `$concate(...)`, `if`, `message`).
+  It works everywhere a variable works (`text=#t_won`, `"text #(t_won)"`, `if`, `message`).
 - Language: `#config_language`. A language missing in a line falls back to ENG, then to the
   first language of the line.
 - `TEXTS language=#var` takes the language from a variable (empty variable = `#config_language`);

@@ -483,7 +483,7 @@ Do not split a statement only for visual formatting when it fits comfortably on 
 Preferred:
 
 ```baselscript
-message $concat(#first_name," ",#last_name," / ",#city)
+message "#(first_name) #(last_name) / #(city)"
 ```
 
 Avoid unnecessary formatting such as:

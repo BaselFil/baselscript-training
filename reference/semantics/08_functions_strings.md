@@ -42,12 +42,32 @@ replace_between
 Example:
 
 ```baselscript
-#title=$concat("KEY ",#c1," ",#c2)
+#title="KEY #(c1) #(c2)"
 
 if $contains(#scriptname,".script")==0
     #scriptname=$add_extention(#scriptname,".script")
 endif
 ```
+
+## Values inside a text (preferred to `$concat`)
+
+Write `#(name)` inside a quoted text; it is replaced by the value of the variable:
+
+```baselscript
+#line="right: #(score) of #(total)"
+message "file #(file_name) saved"
+draw tile=text id="t#(k)" x1=20 y1=#y text="item #(names[#k])"
+set id="t#(k)" text="done"
+```
+
+- Works in assignments, `message`, `trace`, `log` and in the parameters `id=`, `name=`, `text=`.
+- An array element needs a simple index: `#(a[#i])` or `#(a[3])`. No calculation inside the brackets: compute it before.
+- A plain `#name` inside quotes stays text.
+- Not evaluated in `if`/`while` conditions, in `call sec=` and not for dictionary keys (`@key`): put the value into a variable first.
+- A long text: end the line with `\`, or build it in steps: `#t="#(t) next part"`.
+- Any Unicode sign can be typed directly. A code `U+231B` or `\u231B` also works in a text that has a `#(name)`: `"U+231B #(n) min"`.
+- `$concat(...)` stays valid. Use it only for dictionary keys (`@key`), function calls, a text made only of `U+xxxx` codes, and signs such as `~semicolon` or `~quotes`.
+  Its other names (`con`, `conc`, `concate`, `string.concate`) are old; do not use them in new scripts.
 
 ## Aliases
 

@@ -167,7 +167,7 @@ END
 
 SECTION make_person_line
 
-    #person_line=$concat(#first_name," ",#last_name)
+    #person_line="#(first_name) #(last_name)"
 
 END
 ```
@@ -203,7 +203,7 @@ Need independent fields and better layout control
 -> use row / col
 
 Need one combined text value
--> SECTION + $concat + working field
+-> SECTION + text with #(name) + working field
 ```
 
 

@@ -57,7 +57,7 @@ endswitch
 | return | выход из текущей секции/действия | [запуск] |
 | exit | выход из скрипта; `exit from app` закрывает программу | [код] |
 | delay | пауза | [код] |
-| message / message_short / message_long | сообщение (`message "text"`, `message $concat(...)`) | [запуск] |
+| message / message_short / message_long | сообщение (`message "text"`, `message "text #(var)"`) | [запуск] |
 | trace "текст" | строка в файл `_trace` (Windows: `C:\baselscript\_trace`); также `trace_as_is`, `trace_full` | [запуск] |
 | debug #a #b "text" | вывод переменных для отладки | [контракт] |
 | assert | `assert <условие> [message=...]` | [контракт] |
