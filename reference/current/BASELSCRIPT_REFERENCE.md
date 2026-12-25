@@ -528,8 +528,8 @@ END
 
 `sec=` `timeout=`
 
-    get_location sec=got_place timeout=30
-      -- 07_10_compass_places, Zeile 106
+    get_location sec=got_fix timeout=30
+      -- 07_11_compass_my_places, Zeile 214
     get_location sec=map timeout=30
       -- 07_7_show_my_place, Zeile 12
 
@@ -1021,7 +1021,7 @@ END
 `sec=`
 
     start_compass sec=turn
-      -- 07_10_compass_places, Zeile 144
+      -- 07_11_compass_my_places, Zeile 280
 
 ### start_sensor - 4x
 
@@ -1053,16 +1053,16 @@ END
 ### stop_compass - 7x
 
     stop_compass
-      -- 07_10_compass_places, Zeile 268
+      -- 07_11_compass_my_places, Zeile 587
     stop_compass
-      -- 07_10_compass_places, Zeile 274
+      -- 07_11_compass_my_places, Zeile 595
 
 ### stop_location - 7x
 
     stop_location
-      -- 07_10_compass_places, Zeile 269
+      -- 07_11_compass_my_places, Zeile 588
     stop_location
-      -- 07_10_compass_places, Zeile 275
+      -- 07_11_compass_my_places, Zeile 596
 
 ### stop_sensor - 5x
 

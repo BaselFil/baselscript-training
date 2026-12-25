@@ -10,8 +10,8 @@
     "conditions": "c:/baselscript/system\\language\\conditions.def"
   },
   "summary": {
-    "functions": 247,
-    "actions": 126,
+    "functions": 288,
+    "actions": 185,
     "blocks": 7,
     "scenes": 1,
     "conditions": 16
@@ -205,6 +205,17 @@
       "requirement": "None"
     },
     {
+      "name": "array.get",
+      "aliases": ["array.get_element"],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
       "name": "array.get_first_index",
       "aliases": ["array.get_index", "get_first_index", "get_index"],
       "hasParameterRule": true,
@@ -213,6 +224,17 @@
       "maxParameters": 2,
       "allowedParameterCounts": null,
       "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "array.join",
+      "aliases": ["array.join_elements"],
+      "hasParameterRule": true,
+      "arity": "2..3",
+      "minParameters": 2,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2 to 3",
       "requirement": "None"
     },
     {
@@ -306,12 +328,12 @@
     {
       "name": "compute",
       "aliases": ["string.compute", "compute_string", "string.compute_string"],
-      "hasParameterRule": false,
-      "arity": "*",
-      "minParameters": null,
-      "maxParameters": null,
+      "hasParameterRule": true,
+      "arity": "1..3",
+      "minParameters": 1,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "",
+      "expectedParameters": "1 to 3",
       "requirement": "None"
     },
     {
@@ -329,11 +351,11 @@
       "name": "cont",
       "aliases": ["contains", "string.contains"],
       "hasParameterRule": true,
-      "arity": "2",
+      "arity": "2..3",
       "minParameters": 2,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "2",
+      "expectedParameters": "2 to 3",
       "requirement": "None"
     },
     {
@@ -359,6 +381,17 @@
       "requirement": "None"
     },
     {
+      "name": "copy_directory",
+      "aliases": ["directory.copy"],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
       "name": "count_occurrrence",
       "aliases": ["count_occurr", "count_contains", "string.count_occurr"],
       "hasParameterRule": true,
@@ -378,6 +411,17 @@
       "maxParameters": 2,
       "allowedParameterCounts": null,
       "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "create_directory",
+      "aliases": ["directory.create"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
       "requirement": "None"
     },
     {
@@ -634,6 +678,17 @@
       "requirement": "None"
     },
     {
+      "name": "delete_directory",
+      "aliases": ["directory.delete"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
       "name": "delete_last_symbol",
       "aliases": ["string.delete_last_symbol"],
       "hasParameterRule": false,
@@ -686,6 +741,28 @@
       "maxParameters": 1,
       "allowedParameterCounts": null,
       "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
+      "name": "distance",
+      "aliases": ["math.distance"],
+      "hasParameterRule": true,
+      "arity": "4..7",
+      "minParameters": 4,
+      "maxParameters": 7,
+      "allowedParameterCounts": null,
+      "expectedParameters": "4 to 7",
+      "requirement": "None"
+    },
+    {
+      "name": "bearing",
+      "aliases": ["math.bearing"],
+      "hasParameterRule": true,
+      "arity": "4..6",
+      "minParameters": 4,
+      "maxParameters": 6,
+      "allowedParameterCounts": null,
+      "expectedParameters": "4 to 6",
       "requirement": "None"
     },
     {
@@ -909,6 +986,39 @@
       "requirement": "Canvas"
     },
     {
+      "name": "draw.set_height",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "Canvas"
+    },
+    {
+      "name": "draw.set_radius",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "Canvas"
+    },
+    {
+      "name": "draw.set_size",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "Canvas"
+    },
+    {
       "name": "draw.set_text",
       "aliases": [],
       "hasParameterRule": true,
@@ -932,6 +1042,17 @@
     },
     {
       "name": "draw.set_visible",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "Canvas"
+    },
+    {
+      "name": "draw.set_width",
       "aliases": [],
       "hasParameterRule": true,
       "arity": "2",
@@ -1033,11 +1154,11 @@
       "name": "file.average_field",
       "aliases": ["average_field"],
       "hasParameterRule": true,
-      "arity": "2",
+      "arity": "2..4",
       "minParameters": 2,
-      "maxParameters": 2,
+      "maxParameters": 4,
       "allowedParameterCounts": null,
-      "expectedParameters": "2",
+      "expectedParameters": "2 to 4",
       "requirement": "None"
     },
     {
@@ -1305,6 +1426,39 @@
       "requirement": "None"
     },
     {
+      "name": "get_language_task",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "get_languages",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "get_messages",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "3",
+      "minParameters": 3,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "3",
+      "requirement": "None"
+    },
+    {
       "name": "get_screen_height",
       "aliases": ["screen_height", "get_height_screen", "height_screen"],
       "hasParameterRule": false,
@@ -1393,6 +1547,17 @@
       "requirement": "None"
     },
     {
+      "name": "import_messages",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "4",
+      "minParameters": 4,
+      "maxParameters": 4,
+      "allowedParameterCounts": null,
+      "expectedParameters": "4",
+      "requirement": "None"
+    },
+    {
       "name": "input_format",
       "aliases": ["test_format"],
       "hasParameterRule": true,
@@ -1423,6 +1588,105 @@
       "maxParameters": 4,
       "allowedParameterCounts": null,
       "expectedParameters": "4",
+      "requirement": "None"
+    },
+    {
+      "name": "json.add",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "3|4",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [3, 4],
+      "expectedParameters": "3 or 4",
+      "requirement": "None"
+    },
+    {
+      "name": "json.array",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
+      "requirement": "None"
+    },
+    {
+      "name": "json.count",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "1|2",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [1, 2],
+      "expectedParameters": "1 or 2",
+      "requirement": "None"
+    },
+    {
+      "name": "json.get",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2|3",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [2, 3],
+      "expectedParameters": "2 or 3",
+      "requirement": "None"
+    },
+    {
+      "name": "json.object",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
+      "requirement": "None"
+    },
+    {
+      "name": "json.remove",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "json.set",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "3|4",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [3, 4],
+      "expectedParameters": "3 or 4",
+      "requirement": "None"
+    },
+    {
+      "name": "json.type",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "1|2",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [1, 2],
+      "expectedParameters": "1 or 2",
+      "requirement": "None"
+    },
+    {
+      "name": "json.valid",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
       "requirement": "None"
     },
     {
@@ -1473,22 +1737,22 @@
       "name": "math.arccos",
       "aliases": ["arccos"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.arcsin",
       "aliases": ["arcsin"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
@@ -1506,77 +1770,88 @@
       "name": "math.cbrt",
       "aliases": ["cbrt"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
+      "requirement": "None"
+    },
+    {
+      "name": "math.clamp",
+      "aliases": ["clamp"],
+      "hasParameterRule": true,
+      "arity": "3",
+      "minParameters": 3,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "3",
       "requirement": "None"
     },
     {
       "name": "math.cos",
       "aliases": ["cos"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.cosec",
       "aliases": ["cosec"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.cosech",
       "aliases": ["cosech"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.cosh",
       "aliases": ["cosh"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.cotan",
       "aliases": ["cotan"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.coth",
       "aliases": ["coth"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
@@ -1649,33 +1924,33 @@
       "name": "math.log",
       "aliases": ["log"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.log10",
       "aliases": ["log10"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.log2",
       "aliases": ["log2"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
@@ -1748,11 +2023,11 @@
       "name": "math.round",
       "aliases": ["round"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
@@ -1781,55 +2056,55 @@
       "name": "math.sec",
       "aliases": ["sec"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.sech",
       "aliases": ["sech"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.sin",
       "aliases": ["sin"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.sinh",
       "aliases": ["sinh"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.sqrt",
       "aliases": ["sqrt"],
       "hasParameterRule": true,
-      "arity": "1..2",
+      "arity": "1..3",
       "minParameters": 1,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "1 to 2",
+      "expectedParameters": "1 to 3",
       "requirement": "None"
     },
     {
@@ -1847,22 +2122,22 @@
       "name": "math.tan",
       "aliases": ["tan"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
       "name": "math.tanh",
       "aliases": ["tanh"],
       "hasParameterRule": true,
-      "arity": "*..2",
+      "arity": "*..3",
       "minParameters": 0,
-      "maxParameters": 2,
+      "maxParameters": 3,
       "allowedParameterCounts": null,
-      "expectedParameters": "up to 2",
+      "expectedParameters": "up to 3",
       "requirement": "None"
     },
     {
@@ -1880,11 +2155,11 @@
       "name": "message",
       "aliases": ["get_message"],
       "hasParameterRule": true,
-      "arity": "2",
+      "arity": "2..*",
       "minParameters": 2,
-      "maxParameters": 2,
+      "maxParameters": null,
       "allowedParameterCounts": null,
-      "expectedParameters": "2",
+      "expectedParameters": "at least 2",
       "requirement": "None"
     },
     {
@@ -1954,6 +2229,50 @@
       "requirement": "None"
     },
     {
+      "name": "notification.can_exact",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
+      "requirement": "None"
+    },
+    {
+      "name": "notification.can_post",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
+      "requirement": "None"
+    },
+    {
+      "name": "notification.count",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
+      "requirement": "None"
+    },
+    {
+      "name": "notification.status",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
       "name": "only_content",
       "aliases": ["content"],
       "hasParameterRule": false,
@@ -1979,11 +2298,11 @@
       "name": "pow",
       "aliases": ["math.pow"],
       "hasParameterRule": true,
-      "arity": "2",
+      "arity": "2..4",
       "minParameters": 2,
-      "maxParameters": 2,
+      "maxParameters": 4,
       "allowedParameterCounts": null,
-      "expectedParameters": "2",
+      "expectedParameters": "2 to 4",
       "requirement": "None"
     },
     {
@@ -2064,6 +2383,17 @@
       "requirement": "None"
     },
     {
+      "name": "rename_directory",
+      "aliases": ["directory.rename"],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
       "name": "replace_between",
       "aliases": ["string.replace_between", "replace_substring_between", "string.replace_substring_between"],
       "hasParameterRule": true,
@@ -2105,6 +2435,17 @@
       "maxParameters": 6,
       "allowedParameterCounts": null,
       "expectedParameters": "6",
+      "requirement": "None"
+    },
+    {
+      "name": "set_message",
+      "aliases": [],
+      "hasParameterRule": true,
+      "arity": "3",
+      "minParameters": 3,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "3",
       "requirement": "None"
     },
     {
@@ -2215,6 +2556,28 @@
       "maxParameters": null,
       "allowedParameterCounts": null,
       "expectedParameters": "",
+      "requirement": "None"
+    },
+    {
+      "name": "string.base64_decode",
+      "aliases": ["base64_decode"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
+      "name": "string.base64_encode",
+      "aliases": ["base64_encode"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
       "requirement": "None"
     },
     {
@@ -2460,6 +2823,28 @@
       "requirement": "None"
     },
     {
+      "name": "string.pad_left",
+      "aliases": ["pad_left"],
+      "hasParameterRule": true,
+      "arity": "2..3",
+      "minParameters": 2,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2 to 3",
+      "requirement": "None"
+    },
+    {
+      "name": "string.pad_right",
+      "aliases": ["pad_right"],
+      "hasParameterRule": true,
+      "arity": "2..3",
+      "minParameters": 2,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2 to 3",
+      "requirement": "None"
+    },
+    {
       "name": "string.position",
       "aliases": ["position", "string.position_substring", "position_substring", "indexof"],
       "hasParameterRule": true,
@@ -2468,6 +2853,39 @@
       "maxParameters": 2,
       "allowedParameterCounts": null,
       "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "string.regex_extract",
+      "aliases": ["regex_extract"],
+      "hasParameterRule": true,
+      "arity": "2..3",
+      "minParameters": 2,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2 to 3",
+      "requirement": "None"
+    },
+    {
+      "name": "string.regex_match",
+      "aliases": ["regex_match"],
+      "hasParameterRule": true,
+      "arity": "2",
+      "minParameters": 2,
+      "maxParameters": 2,
+      "allowedParameterCounts": null,
+      "expectedParameters": "2",
+      "requirement": "None"
+    },
+    {
+      "name": "string.regex_replace",
+      "aliases": ["regex_replace"],
+      "hasParameterRule": true,
+      "arity": "3",
+      "minParameters": 3,
+      "maxParameters": 3,
+      "allowedParameterCounts": null,
+      "expectedParameters": "3",
       "requirement": "None"
     },
     {
@@ -2485,11 +2903,11 @@
       "name": "string.replace",
       "aliases": ["replace"],
       "hasParameterRule": true,
-      "arity": "3",
-      "minParameters": 3,
-      "maxParameters": 3,
-      "allowedParameterCounts": null,
-      "expectedParameters": "3",
+      "arity": "3|4",
+      "minParameters": null,
+      "maxParameters": null,
+      "allowedParameterCounts": [3, 4],
+      "expectedParameters": "3 or 4",
       "requirement": "None"
     },
     {
@@ -2512,6 +2930,17 @@
       "maxParameters": null,
       "allowedParameterCounts": null,
       "expectedParameters": "",
+      "requirement": "None"
+    },
+    {
+      "name": "string.sha256",
+      "aliases": ["sha256"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
       "requirement": "None"
     },
     {
@@ -2578,6 +3007,39 @@
       "maxParameters": null,
       "allowedParameterCounts": null,
       "expectedParameters": "",
+      "requirement": "None"
+    },
+    {
+      "name": "string.url_decode",
+      "aliases": ["url_decode"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
+      "name": "string.url_encode",
+      "aliases": ["url_encode"],
+      "hasParameterRule": true,
+      "arity": "1",
+      "minParameters": 1,
+      "maxParameters": 1,
+      "allowedParameterCounts": null,
+      "expectedParameters": "1",
+      "requirement": "None"
+    },
+    {
+      "name": "string.uuid",
+      "aliases": ["uuid"],
+      "hasParameterRule": true,
+      "arity": "0",
+      "minParameters": 0,
+      "maxParameters": 0,
+      "allowedParameterCounts": null,
+      "expectedParameters": "0",
       "requirement": "None"
     },
     {
@@ -2786,6 +3248,20 @@
       "syntax": ""
     },
     {
+      "name": "compass",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "compass [mode=start|get|stop] [sec=<section>] [interval=<ms>]"
+    },
+    {
+      "name": "console_run",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "console_run line=#input to=#answer [history=#lines]  (Windows only)"
+    },
+    {
       "name": "copy_array",
       "match": "Exact",
       "parameterRule": "None",
@@ -2800,18 +3276,18 @@
       "syntax": ""
     },
     {
-      "name": "create_service",
+      "name": "db_backup",
       "match": "Exact",
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
     },
     {
-      "name": "db_backup",
+      "name": "debug",
       "match": "Exact",
-      "parameterRule": "None",
+      "parameterRule": "NonEmpty",
       "runtimeRequirement": "None",
-      "syntax": ""
+      "syntax": "debug #var1 #var2 #array[] #array[#i] \"text\""
     },
     {
       "name": "db_restore",
@@ -2846,7 +3322,7 @@
       "match": "Exact",
       "parameterRule": "None",
       "runtimeRequirement": "None",
-      "syntax": ""
+      "syntax": "draw tile=type id=name from=x,y to=x,y c=color sw=width fill=0/1 - defaults via draw tile=property"
     },
     {
       "name": "driver_list",
@@ -2875,6 +3351,20 @@
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
+    },
+    {
+      "name": "get_compass",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "get_compass sec=<section>  (one measurement, Android)"
+    },
+    {
+      "name": "get_location",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "get_location [sec=<section>] [timeout=<seconds>]  (GPS, Android)"
     },
     {
       "name": "insert_after",
@@ -3014,7 +3504,7 @@
       "match": "Exact",
       "parameterRule": "None",
       "runtimeRequirement": "None",
-      "syntax": ""
+      "syntax": "remove array=#name index=n | remove from_hash_array ..."
     },
     {
       "name": "rename",
@@ -3029,6 +3519,223 @@
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
+    },
+    {
+      "name": "reverse",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "reverse array=#name"
+    },
+    {
+      "name": "sort",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "sort array=#name [order=asc|desc]"
+    },
+    {
+      "name": "start_compass",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "start_compass sec=<section> [interval=<ms>]  (Android)"
+    },
+    {
+      "name": "stop_compass",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "stop_compass"
+    },
+    {
+      "name": "stop_location",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "stop_location"
+    },
+    {
+      "name": "device_has",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "device_has <feature>|all  (compass accelerometer gyroscope light pressure proximity steps humidity temperature gps camera flashlight vibrator nfc bluetooth wifi telephony fingerprint)  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "get_battery",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "get_battery  (#_battery_level, #_battery_charging)  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "get_network",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "get_network  (#_network_type, #_network_online)  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "get_device",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "get_device  (#_device_model, #_device_manufacturer, #_device_android, #_device_sdk, #_device_language)  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "keep_screen_on",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "keep_screen_on on|off  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "brightness",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "brightness level=<0-100|auto>  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "flashlight",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "flashlight on|off|toggle  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "clipboard",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "clipboard set text=\"...\" | clipboard get  (#_clipboard)  (Android, Windows: clipboard, network, battery, device)"
+    },
+    {
+      "name": "dial",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "dial number=<phone>  (opens the phone app, Android only)"
+    },
+    {
+      "name": "sms",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "sms number=<phone> text=\"...\"  (opens the SMS app, Android only)"
+    },
+    {
+      "name": "start_sensor",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "start_sensor type=<accelerometer|gyroscope|tilt|shake|light|pressure|proximity|humidity|temperature|steps> sec=<section> [interval=<ms>] [force=<g>]  (#_sensor_x #_sensor_y #_sensor_z #_sensor_value, Android)"
+    },
+    {
+      "name": "get_sensor",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "get_sensor type=<sensor> sec=<section>  (one measurement, Android)"
+    },
+    {
+      "name": "stop_sensor",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "stop_sensor [type=<sensor>]  (Android)"
+    },
+    {
+      "name": "calendar_add",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "calendar_add title=\"...\" start=\"2026-12-03 09:30\" [end=..|duration=<min>] [place=\"..\"] [note=\"..\"] [allday=1]  (opens the phone calendar, Android)"
+    },
+    {
+      "name": "calendar_list",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "calendar_list [from=2026-12-01] [days=7] [limit=50] sec=<section>  (#_event_count, arrays #ev_title #ev_start #ev_end #ev_place #ev_line, Android)"
+    },
+    {
+      "name": "calendar_open",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "calendar_open [date=\"2026-12-03\"]  (Android)"
+    },
+    {
+      "name": "pick_date",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "pick_date [date=..] sec=<section>  (#_pick_date #_pick_day #_pick_month #_pick_year, Android)"
+    },
+    {
+      "name": "pick_time",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "pick_time [time=\"09:30\"] sec=<section>  (#_pick_time #_pick_hour #_pick_minute, Android)"
+    },
+    {
+      "name": "pick_file",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "pick_file [type=image|pdf|text|audio|video|any] sec=<section> [onerror_section=<section>]  (#_pick_file #_pick_dir #_pick_path #_pick_size, Android)"
+    },
+    {
+      "name": "edit_file",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "edit_file file=NAME dir=DIRECTORY sec=<section>  (opens the file in another editor, then #_edit_changed)"
+    },
+    {
+      "name": "take_photo",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "take_photo [name=NAME] [dir=DIRECTORY] sec=<section> [onerror_section=<section>]  (#_photo_file #_photo_dir #_photo_path #_photo_size, Android)"
+    },
+    {
+      "name": "contacts_list",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "contacts_list [query=TEXT] [limit=50] sec=<section> [onerror_section=<section>]  (#_contact_count and arrays #ct_name #ct_phone #ct_line, Android)"
+    },
+    {
+      "name": "http_get",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "http_get url=URL [header=\"Name: value\"] [timeout=20] [sec=<section>] [onerror_section=<section>]  (#_http_status #_http_body)"
+    },
+    {
+      "name": "http_post",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "http_post url=URL body=\"TEXT\" [type=json|form|text] [header=\"Name: value\"] [timeout=20] [sec=<section>] [onerror_section=<section>]  (#_http_status #_http_body)"
+    },
+    {
+      "name": "speak",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "speak text=\"...\" [lang=de|en|ru|fr|it|es|pt|ja|zh|ko] [sec=<section>]  |  speak stop  (reads the text aloud, Android and Windows)"
+    },
+    {
+      "name": "unique",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "unique array=#name"
     },
     {
       "name": "restore",
@@ -3113,6 +3820,20 @@
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
+    },
+    {
+      "name": "start_timer",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "start_timer number=<1-7,9> interval=<ms> sec=<section>"
+    },
+    {
+      "name": "stop_timer",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "stop_timer [number=<1-7,9>]  (without number: all script timers)"
     },
     {
       "name": "stop",
@@ -3288,6 +4009,13 @@
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
+    },
+    {
+      "name": "location",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "location [mode=get|stop] [sec=<section>] [timeout=<seconds>] - Android GPS, Windows sets #_location_error"
     },
     {
       "name": "fil",
@@ -3617,6 +4345,153 @@
       "parameterRule": "None",
       "runtimeRequirement": "None",
       "syntax": ""
+    },
+    {
+      "name": "vibrate",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "mail",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "pdf",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "open",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "grid",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "db_path",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "db_exists",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "db_current",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "installed_list",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": ""
+    },
+    {
+      "name": "notification_schedule",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "notification_schedule id=ID at=\"yyyy-MM-dd HH:mm:ss\" timezone=AREA title=\"TEXT\" text=\"TEXT\" mode=exact|inexact repeat=daily|weekly db=NAME sql=\"SELECT ...\" skip_empty=1"
+    },
+    {
+      "name": "notification_cancel",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "notification_cancel id=ID"
+    },
+    {
+      "name": "notification_refresh",
+      "match": "Exact",
+      "parameterRule": "None",
+      "runtimeRequirement": "None",
+      "syntax": "notification_refresh"
+    },
+    {
+      "name": "notification_permission",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "notification_permission kind=notifications|exact"
+    },
+    {
+      "name": "share",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "share text=\"TEXT\" [title=\"TEXT\"]  |  share file=NAME dir=DIRECTORY [text=\"TEXT\"] [title=\"TEXT\"]"
+    },
+    {
+      "name": "backup_create",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "backup_create file=NAME|auto"
+    },
+    {
+      "name": "backup_restore",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "backup_restore file=NAME dir=DIRECTORY"
+    },
+    {
+      "name": "save_as",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "save_as file=NAME dir=DIRECTORY [name=NAME]"
+    },
+    {
+      "name": "create_pdf",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "create_pdf file=NAME.pdf dir=DIRECTORY title=\"TEXT\" text=#var [size=11]"
+    },
+    {
+      "name": "show_pdf",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "show_pdf file=NAME.pdf dir=DIRECTORY"
+    },
+    {
+      "name": "check_script",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "check_script file=<name> dir=<path>  (checks a script with the validator, does not run it: #_check_ok 1/0, #_check_count, #_check_warnings, #_check_text, #_check_risky, #_check_report)"
+    },
+    {
+      "name": "save_text",
+      "match": "Exact",
+      "parameterRule": "NonEmpty",
+      "runtimeRequirement": "None",
+      "syntax": "save_text file=<name> dir=<path> text=<text>  (writes a text file, file name without path)"
     }
   ],
   "blocks": [
@@ -3650,8 +4525,8 @@
     },
     {
       "type": "DIALOG",
-      "startToken": "dia",
-      "startMatch": "Prefix",
+      "startToken": "dialog",
+      "startMatch": "Exact",
       "endToken": "dia",
       "endMatch": "Prefix"
     },

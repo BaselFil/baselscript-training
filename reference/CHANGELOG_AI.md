@@ -20,6 +20,18 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 $bearing, $distance
+
+Changed:
+- current/I_FUNCTIONS.md, current/BASELSCRIPT_REFERENCE.md
+- language/functions.def, language/baselscript-language.json (now the same as the engine), language/actions.def (edit_file)
+
+Behavioral effect:
+- Direction between two places: `$bearing(lat1,lon1,lat2,lon2,0)`; distance: `$distance(lat1,lon1,lat2,lon2,"m",0)`. No own sin/cos formulas.
+
+Reason:
+- new engine function, verified with 70 points
+
 ## 2026-12-25 values inside a text
 
 Changed:

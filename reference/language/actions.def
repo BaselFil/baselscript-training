@@ -225,3 +225,4 @@ create_pdf;Exact;NonEmpty;None;create_pdf file=NAME.pdf dir=DIRECTORY title="TEX
 show_pdf;Exact;NonEmpty;None;show_pdf file=NAME.pdf dir=DIRECTORY
 check_script;Exact;NonEmpty;None;check_script file=<name> dir=<path>  (checks a script with the validator, does not run it: #_check_ok 1/0, #_check_count, #_check_warnings, #_check_text, #_check_risky, #_check_report)
 save_text;Exact;NonEmpty;None;save_text file=<name> dir=<path> text=<text>  (writes a text file, file name without path)
+edit_file;Exact;NonEmpty;None;edit_file file=NAME dir=DIRECTORY sec=<section>  (opens the file in another editor, then #_edit_changed)
