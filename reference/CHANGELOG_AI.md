@@ -20,6 +20,45 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 figures, charts, forms
+
+Changed:
+- reference/current/M_RULES.md (rule 52)
+
+Behavioral effect:
+- `draw tile=` without `id=` is drawn (before: silently nothing). Give an `id=` only if the figure is changed later with `set id=`; the validator reports `set id=` with a name that no element has (exact spelling, capital letters matter; silent if names are built at run time or the script has a chart).
+- Arrays for `CHART_BIND` end with `_array`.
+- A form name is unique in the whole script, not only in its scene.
+- `sec=` of a circle is called on Android, too.
+
+Reason:
+- engine change and runtime verification on Windows and Android
+
+## 2026-12-26 set with variable name and functions, array text
+
+Changed:
+- reference/current/M_RULES.md (rules 48, 51)
+
+Behavioral effect:
+- `set id=#j` and functions inside a formula (`x1=#cx+$math.sin(#a)*#r`) work in `set` and `draw tile=`.
+- Bold text in `draw` is `sty=bold`, never `weight=bold`.
+- `#t=#list[#i]` takes the text as it is, it is no longer calculated.
+
+Reason:
+- engine change and runtime verification on Windows and Android
+
+## 2026-12-26 one set command, last element
+
+Changed:
+- current/M_RULES.md (rules 48-50)
+
+Behavioral effect:
+- Move and change an element with one `set id=... x1=... y1=... c=...`; no function inside a formula there.
+- A loop over n elements ends with to=#n, not to=#n-1.
+
+Reason:
+- runtime verification while 12 scripts were shortened
+
 ## 2026-12-26 battery on a PC
 
 Changed:
