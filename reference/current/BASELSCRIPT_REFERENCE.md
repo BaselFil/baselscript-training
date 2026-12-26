@@ -64,7 +64,7 @@ END
     array id=#a1[5] value=(option 1,option 2,option 3,option 4,#a)
       -- 000_template_menu_from_array, Zeile 8
     array id=#dt[16]
-      -- 05_21_draw_chart_points, Zeile 53
+      -- 05_21_draw_chart_points, Zeile 54
 
 ### backup_create - 3x
 
@@ -130,9 +130,9 @@ END
 ### case - 30x
 
     case 1
-      -- 04_8_weather_by_city, Zeile 70
+  -- 41_4_unit_converter, Zeile 31
     case 2
-      -- 04_8_weather_by_city, Zeile 72
+  -- 41_4_unit_converter, Zeile 35
 
 ### chart_begin - 18x
 
@@ -223,7 +223,7 @@ END
 `text=`
 
     clipboard set text=#pw
-      -- 41_3_password_generator, Zeile 129
+      -- 41_3_password_generator, Zeile 117
     clipboard set text=bs_test_123
       -- 43_1_device_tools, Zeile 104
 
@@ -232,9 +232,9 @@ END
 `value=`
 
     CLIPBOARD_SET value=#prompt
-      -- ASSISTANT_BRIEF, Zeile 200
+      -- ASSISTANT_BRIEF, Zeile 192
     CLIPBOARD_SET value=#prompt
-      -- ASSISTANT_BRIEF, Zeile 212
+      -- ASSISTANT_BRIEF, Zeile 205
 
 ### console_run - 1x
 
@@ -255,7 +255,7 @@ END
 `limit=` `sec=` `query=` `onerror_section=`
 
     contacts_list limit=5 sec=got_contacts
-      -- 43_8_file_photo_contacts, Zeile 96
+      -- 43_8_file_photo_contacts, Zeile 130
 
 ### copy - 40x
 
@@ -311,7 +311,7 @@ END
 `input=` `output=`
 
     CRYPTO_FILTER_CSV input=MID_TEMP.csv output=MID_RESULT.csv \
-      -- MID_list, Zeile 87
+      -- MID_list, Zeile 58
 
 ### crypto_rekey_database - 2x
 
@@ -359,7 +359,7 @@ END
 ### default - 8x
 
     default
-      -- 04_8_weather_by_city, Zeile 76
+  -- 41_4_unit_converter, Zeile 52
     default
       -- 13_4_capitals_quiz, Zeile 92
 
@@ -436,7 +436,7 @@ END
 ### endswitch - 10x
 
     endswitch
-      -- 04_8_weather_by_city, Zeile 78
+  -- 41_4_unit_converter, Zeile 57
     endswitch
       -- 13_4_capitals_quiz, Zeile 95
 
@@ -488,7 +488,7 @@ END
     foreach #line in #ev_line[] sec=add_line
       -- 43_4_my_meetings, Zeile 49
     foreach #line in #ev_line[] sec=fill_row
-      -- 43_6_my_day, Zeile 102
+      -- 43_6_my_day, Zeile 107
 
 ### from - 22x
 
@@ -528,8 +528,8 @@ END
 
 `sec=` `timeout=`
 
-    get_location sec=got_fix timeout=30
-      -- 07_11_compass_my_places, Zeile 214
+    get_location sec=got_fix timeout=30 follow=1
+      -- 07_11_compass_my_places, Zeile 215
     get_location sec=map timeout=30
       -- 07_7_show_my_place, Zeile 12
 
@@ -561,7 +561,7 @@ END
 `url=` `onerror_section=` `timeout=` `sec=` `header=`
 
     http_get url=#addr header="User-Agent: curl/8.0" timeout=15 sec=got_weather onerror_section=failed
-      -- 04_8_weather_by_city, Zeile 96
+      -- 04_8_weather_by_city, Zeile 99
     http_get url=abc onerror_section=failed1
       -- 17_14_test_onerror, Zeile 31
 
@@ -652,7 +652,7 @@ END
     notification_permission kind=notifications
       -- MED_REMINDER, Zeile 49
     notification_permission kind=notifications
-      -- REGULAR_REMINDER, Zeile 50
+      -- REGULAR_REMINDER, Zeile 224
 
 ### notification_refresh - 3x
 
@@ -698,7 +698,7 @@ END
 `type=` `sec=`
 
     pick_file type=any sec=got_file
-      -- 43_8_file_photo_contacts, Zeile 61
+      -- 43_8_file_photo_contacts, Zeile 91
 
 ### pick_time - 3x
 
@@ -868,7 +868,7 @@ END
 `mode=` `file=` `directory=` `dir=`
 
     sound mode=start file="chimes.wav" directory=APPDIR/MYDATA/sound
-      -- 13_3_puzzle, Zeile 187
+      -- 13_3_puzzle, Zeile 180
     sound mode=start  file= #_directory_sound_examples/#sound
       -- 16_0_play_sound, Zeile 215
 
@@ -886,7 +886,7 @@ END
 `image=` `dimension=` `dir=` `string=` `delimiter=` `array=`
 
     split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
-      -- 13_3_puzzle, Zeile 82
+      -- 13_3_puzzle, Zeile 69
     split string=#lat delimiter="," array=#list
       -- 25_4_transform_dictionary, Zeile 84
 
@@ -1021,7 +1021,7 @@ END
 `sec=`
 
     start_compass sec=turn
-      -- 07_11_compass_my_places, Zeile 280
+      -- 07_11_compass_my_places, Zeile 285
 
 ### start_sensor - 4x
 
@@ -1039,7 +1039,7 @@ END
     start_timer number=1 interval=150 sec=timer1
       -- 05_24_moving_snake, Zeile 39
     start_timer number=1 interval=#ms sec=hide_row
-      -- 13_5_color_memory, Zeile 84
+      -- 13_5_color_memory, Zeile 108
 
 ### stop - 22x
 
@@ -1053,16 +1053,16 @@ END
 ### stop_compass - 7x
 
     stop_compass
-      -- 07_11_compass_my_places, Zeile 587
+      -- 07_11_compass_my_places, Zeile 475
     stop_compass
-      -- 07_11_compass_my_places, Zeile 595
+      -- 07_11_compass_my_places, Zeile 483
 
 ### stop_location - 7x
 
     stop_location
-      -- 07_11_compass_my_places, Zeile 588
+      -- 07_11_compass_my_places, Zeile 476
     stop_location
-      -- 07_11_compass_my_places, Zeile 596
+      -- 07_11_compass_my_places, Zeile 484
 
 ### stop_sensor - 5x
 
@@ -1080,12 +1080,12 @@ END
     stop_timer number=1
       -- 05_24_moving_snake, Zeile 131
     stop_timer number=1
-      -- 13_5_color_memory, Zeile 56
+      -- 13_5_color_memory, Zeile 82
 
 ### switch - 10x
 
-    switch #sel
-      -- 04_8_weather_by_city, Zeile 69
+switch #kind
+  -- 41_4_unit_converter, Zeile 30
     switch #idx
       -- 13_4_capitals_quiz, Zeile 64
 
@@ -1094,7 +1094,7 @@ END
 `sec=` `dir=` `onerror_section=`
 
     take_photo sec=got_photo
-      -- 43_8_file_photo_contacts, Zeile 79
+      -- 43_8_file_photo_contacts, Zeile 111
 
 ### this - 2x
 

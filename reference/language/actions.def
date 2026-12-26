@@ -51,7 +51,7 @@ echo;Exact;None;None;-
 exit;Exact;None;None;-
 get;Exact;None;None;-
 get_compass;Exact;None;None;get_compass sec=<section>  (one measurement, Android)
-get_location;Exact;None;None;get_location [sec=<section>] [timeout=<seconds>]  (GPS, Android)
+get_location;Exact;None;None;get_location [sec=<section>] [timeout=<seconds>] [follow=1]  (GPS, Android, follow=1: sec= again after every movement until stop_location)
 insert_after;Exact;None;None;-
 insert_before;Exact;None;None;-
 insert_line_after;Exact;None;None;-

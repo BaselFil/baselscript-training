@@ -28,5 +28,7 @@
 ## Датчики и местоположение (Android)
 `location [mode=get|stop] [sec=..] [timeout=..]`, `get_location`, `stop_location`, `compass`, `start_compass sec=.. [interval=мс]`, `get_compass sec=..`, `stop_compass`. Windows: `location` ставит `#_location_error`. [контракт]
 
+**Слежение за позицией** [запуск, Android, 26.12.2026]: `get_location sec=got_fix follow=1` вызывает `got_fix` снова после каждого перемещения (от 2 м) до `stop_location`; при смене скрипта или сцены слежение прекращается само, в фоне GPS отдыхает. Без `follow=1` позиция приходит один раз и может быть старше на срок до 2 минут. Для «где моя машина», прогулок и расстояния до цели нужен `follow=1`. В `got_fix` запускать `start_compass` только один раз (флаг), иначе компас каждый раз начинает заново; если телефон не поворачивают, компас молчит, поэтому стрелку после новой позиции перерисовывать самим. Образец: `07_20_where_is_my_car`.
+
 ## Резервные копии и обмен
 `backup_create file=NAME|auto`, `backup_restore file=NAME dir=DIR`, `save_as file=NAME dir=DIR [name=NAME]` (системный диалог сохранения; результат `#_save_result`, `#_save_error`), `share text=".." [title=".."]` / `share file=NAME dir=DIR` (Android; результат `#_share_result`, `#_share_error`). [контракт]

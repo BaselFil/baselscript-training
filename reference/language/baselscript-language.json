@@ -3364,7 +3364,7 @@
       "match": "Exact",
       "parameterRule": "None",
       "runtimeRequirement": "None",
-      "syntax": "get_location [sec=<section>] [timeout=<seconds>]  (GPS, Android)"
+      "syntax": "get_location [sec=<section>] [timeout=<seconds>] [follow=1]  (GPS, Android, follow=1: sec= again after every movement until stop_location)"
     },
     {
       "name": "insert_after",

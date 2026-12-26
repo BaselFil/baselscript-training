@@ -20,6 +20,25 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 loops, menus, arrays
+
+Changed:
+- current/M_RULES.md (rules 37-41)
+
+Behavioral effect:
+- The section of a loop is written below the loop; several buttons share one section; names in loops are "p#(index)".
+
+Reason:
+- runtime verification while 22 scripts were shortened
+
+## 2026-12-26 short writing
+
+Changed:
+- current/M_RULES.md (rule 36)
+
+Behavioral effect:
+- Repeated blocks become array + for, repeated attributes go into draw tile=property.
+
 ## 2026-12-26 $bearing, $distance
 
 Changed:
@@ -31,6 +50,14 @@ Behavioral effect:
 
 Reason:
 - new engine function, verified with 70 points
+
+## 2026-12-26 get_location follow=1
+
+Changed:
+- current/F_NOTIFY_TIMERS.md, current/Z_CONTRACT.md, language/actions.def, language/baselscript-language.json
+
+Behavioral effect:
+- An app that shows the way or the distance while walking uses `get_location sec=... follow=1`; without it the position comes only once.
 
 ## 2026-12-25 values inside a text
 

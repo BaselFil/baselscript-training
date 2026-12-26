@@ -189,6 +189,32 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
     `$concat`. То же для имён плиток: `id="t#(k)"`. Не работает в условиях и в `call sec=`.
     Подробно: I_FUNCTIONS.md.
 
+## Короткая запись (26.12.2026)
+
+36. **Писать коротко: одинаковые блоки не повторять.** Три и больше похожих блока = данные в `array`
+    и цикл `for`, который вызывает одну секцию:
+    `array name=#tick[4] value=(15,30,60,75)`, `for #k=0 step=1 to=4 sec=place_tick` (`#k` от 0 до 3,
+    значение `to=` не достигается), в секции `#ang=#tick[#k]` и имя плитки `id="t#(k)"`.
+    Одинаковые свойства выносить: `draw tile=property s=46 c=#FFFFFF`, затем `draw tile=text ...` без них.
+    `property` действует на **все** следующие команды `draw`: толщину после толстых линий вернуть
+    (`draw tile=property s_w=2`), иначе толстыми станут и рамки кнопок; `fill=0` превращает текст в контур.
+    То, что указано в самой команде, сильнее. Каждую секцию цикла снабдить комментарием.
+    Образец: `07_8_compass`, `07_20_where_is_my_car`. [запуск, Android]
+
+37. **Секция цикла стоит в файле НИЖЕ самого цикла** (`for`, в той же сцене). Стоит выше - тело не
+    выполняется ни разу, ошибки нет. [запуск, Windows и Android]
+38. **Несколько кнопок - одна секция.** Кнопкам дать имена `b0`, `b1`, ... и общую `sec=answer`; в секции
+    `#nr=$substr(#_selected_name,1)`. Для пункта MENU: `#_selected_index` - номер пункта с 0
+    (`tile=title` не считается), `#_selected_text` - его текст. Значение взять из массива в том же
+    порядке: `#mode=#modes[#_selected_index]`. Образцы: `09_1_flags`, `MID_list`. [запуск, Windows и Android]
+39. **Имена в цикле - `"p#(index)"`**, не `"p" + #index`: на Android все элементы получают одно имя, и
+    на экране остаётся только последний. Образец: `05_21_draw_chart_points`. [запуск, Android]
+40. **Массивы.** Запятая делит элементы в `value=(...)` даже внутри кавычек; текст с запятой присвоить
+    отдельно: `#t[0]="a, b"`. Перед `$array.get_first_index` проверить `$array.contains(...) == 1`.
+    `@|_key` внутри массива не переводится - взять `$get_message`. [запуск]
+41. **Счёт с условием по переменной:** `SQL_SELECT COUNT(*) FROM t WHERE a=#v OUTPUT(#n)`;
+    `SQL_SELECT_COUNT ... WHERE(a=#v)` даёт ошибку. [запуск, Windows]
+
 
 === ФАЙЛ BASELSCRIPT_REFERENCE.md ===
 
@@ -258,7 +284,7 @@ END
     array id=#a1[5] value=(option 1,option 2,option 3,option 4,#a)
       -- 000_template_menu_from_array, Zeile 8
     array id=#dt[16]
-      -- 05_21_draw_chart_points, Zeile 53
+      -- 05_21_draw_chart_points, Zeile 54
 
 ### backup_create - 3x
 
@@ -324,9 +350,9 @@ END
 ### case - 30x
 
     case 1
-      -- 04_8_weather_by_city, Zeile 70
+  -- 41_4_unit_converter, Zeile 31
     case 2
-      -- 04_8_weather_by_city, Zeile 72
+  -- 41_4_unit_converter, Zeile 35
 
 ### chart_begin - 18x
 
@@ -417,7 +443,7 @@ END
 `text=`
 
     clipboard set text=#pw
-      -- 41_3_password_generator, Zeile 129
+      -- 41_3_password_generator, Zeile 117
     clipboard set text=bs_test_123
       -- 43_1_device_tools, Zeile 104
 
@@ -426,9 +452,9 @@ END
 `value=`
 
     CLIPBOARD_SET value=#prompt
-      -- ASSISTANT_BRIEF, Zeile 200
+      -- ASSISTANT_BRIEF, Zeile 192
     CLIPBOARD_SET value=#prompt
-      -- ASSISTANT_BRIEF, Zeile 212
+      -- ASSISTANT_BRIEF, Zeile 205
 
 ### console_run - 1x
 
@@ -449,7 +475,7 @@ END
 `limit=` `sec=` `query=` `onerror_section=`
 
     contacts_list limit=5 sec=got_contacts
-      -- 43_8_file_photo_contacts, Zeile 96
+      -- 43_8_file_photo_contacts, Zeile 130
 
 ### copy - 40x
 
@@ -505,7 +531,7 @@ END
 `input=` `output=`
 
     CRYPTO_FILTER_CSV input=MID_TEMP.csv output=MID_RESULT.csv \
-      -- MID_list, Zeile 87
+      -- MID_list, Zeile 58
 
 ### crypto_rekey_database - 2x
 
@@ -553,7 +579,7 @@ END
 ### default - 8x
 
     default
-      -- 04_8_weather_by_city, Zeile 76
+  -- 41_4_unit_converter, Zeile 52
     default
       -- 13_4_capitals_quiz, Zeile 92
 
@@ -630,7 +656,7 @@ END
 ### endswitch - 10x
 
     endswitch
-      -- 04_8_weather_by_city, Zeile 78
+  -- 41_4_unit_converter, Zeile 57
     endswitch
       -- 13_4_capitals_quiz, Zeile 95
 
@@ -682,7 +708,7 @@ END
     foreach #line in #ev_line[] sec=add_line
       -- 43_4_my_meetings, Zeile 49
     foreach #line in #ev_line[] sec=fill_row
-      -- 43_6_my_day, Zeile 102
+      -- 43_6_my_day, Zeile 107
 
 ### from - 22x
 
@@ -722,8 +748,8 @@ END
 
 `sec=` `timeout=`
 
-    get_location sec=got_fix timeout=30
-      -- 07_11_compass_my_places, Zeile 214
+    get_location sec=got_fix timeout=30 follow=1
+      -- 07_11_compass_my_places, Zeile 215
     get_location sec=map timeout=30
       -- 07_7_show_my_place, Zeile 12
 
@@ -755,7 +781,7 @@ END
 `url=` `onerror_section=` `timeout=` `sec=` `header=`
 
     http_get url=#addr header="User-Agent: curl/8.0" timeout=15 sec=got_weather onerror_section=failed
-      -- 04_8_weather_by_city, Zeile 96
+      -- 04_8_weather_by_city, Zeile 99
     http_get url=abc onerror_section=failed1
       -- 17_14_test_onerror, Zeile 31
 
@@ -846,7 +872,7 @@ END
     notification_permission kind=notifications
       -- MED_REMINDER, Zeile 49
     notification_permission kind=notifications
-      -- REGULAR_REMINDER, Zeile 50
+      -- REGULAR_REMINDER, Zeile 224
 
 ### notification_refresh - 3x
 
@@ -892,7 +918,7 @@ END
 `type=` `sec=`
 
     pick_file type=any sec=got_file
-      -- 43_8_file_photo_contacts, Zeile 61
+      -- 43_8_file_photo_contacts, Zeile 91
 
 ### pick_time - 3x
 
@@ -1062,7 +1088,7 @@ END
 `mode=` `file=` `directory=` `dir=`
 
     sound mode=start file="chimes.wav" directory=APPDIR/MYDATA/sound
-      -- 13_3_puzzle, Zeile 187
+      -- 13_3_puzzle, Zeile 180
     sound mode=start  file= #_directory_sound_examples/#sound
       -- 16_0_play_sound, Zeile 215
 
@@ -1080,7 +1106,7 @@ END
 `image=` `dimension=` `dir=` `string=` `delimiter=` `array=`
 
     split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
-      -- 13_3_puzzle, Zeile 82
+      -- 13_3_puzzle, Zeile 69
     split string=#lat delimiter="," array=#list
       -- 25_4_transform_dictionary, Zeile 84
 
@@ -1215,7 +1241,7 @@ END
 `sec=`
 
     start_compass sec=turn
-      -- 07_11_compass_my_places, Zeile 280
+      -- 07_11_compass_my_places, Zeile 285
 
 ### start_sensor - 4x
 
@@ -1233,7 +1259,7 @@ END
     start_timer number=1 interval=150 sec=timer1
       -- 05_24_moving_snake, Zeile 39
     start_timer number=1 interval=#ms sec=hide_row
-      -- 13_5_color_memory, Zeile 84
+      -- 13_5_color_memory, Zeile 108
 
 ### stop - 22x
 
@@ -1247,16 +1273,16 @@ END
 ### stop_compass - 7x
 
     stop_compass
-      -- 07_11_compass_my_places, Zeile 587
+      -- 07_11_compass_my_places, Zeile 475
     stop_compass
-      -- 07_11_compass_my_places, Zeile 595
+      -- 07_11_compass_my_places, Zeile 483
 
 ### stop_location - 7x
 
     stop_location
-      -- 07_11_compass_my_places, Zeile 588
+      -- 07_11_compass_my_places, Zeile 476
     stop_location
-      -- 07_11_compass_my_places, Zeile 596
+      -- 07_11_compass_my_places, Zeile 484
 
 ### stop_sensor - 5x
 
@@ -1274,12 +1300,12 @@ END
     stop_timer number=1
       -- 05_24_moving_snake, Zeile 131
     stop_timer number=1
-      -- 13_5_color_memory, Zeile 56
+      -- 13_5_color_memory, Zeile 82
 
 ### switch - 10x
 
-    switch #sel
-      -- 04_8_weather_by_city, Zeile 69
+switch #kind
+  -- 41_4_unit_converter, Zeile 30
     switch #idx
       -- 13_4_capitals_quiz, Zeile 64
 
@@ -1288,7 +1314,7 @@ END
 `sec=` `dir=` `onerror_section=`
 
     take_photo sec=got_photo
-      -- 43_8_file_photo_contacts, Zeile 79
+      -- 43_8_file_photo_contacts, Zeile 111
 
 ### this - 2x
 

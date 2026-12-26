@@ -39,7 +39,7 @@
 | exit | Exact | не задан | текст |
 | get | Exact | не задан | пример |
 | get_compass | Exact | get_compass sec=<section>  (one measurement, Android) | текст |
-| get_location | Exact | get_location [sec=<section>] [timeout=<seconds>]  (GPS, Android) | пример |
+| get_location | Exact | get_location [sec=<section>] [timeout=<seconds>] [follow=1]  (GPS, Android) | пример |
 | insert_after | Exact | не задан | текст |
 | insert_before | Exact | не задан | текст |
 | insert_line_after | Exact | не задан | **Android, по коду**: синоним `insert_after` |
