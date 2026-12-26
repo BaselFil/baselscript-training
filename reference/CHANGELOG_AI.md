@@ -20,6 +20,17 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 battery on a PC
+
+Changed:
+- current/K_DEVICE.md
+
+Behavioral effect:
+- `get_battery` on a Windows PC without a battery returns 100 and charging=1 (before: empty values and an error).
+
+Reason:
+- engine change and runtime verification (Windows)
+
 ## 2026-12-26 dictionary words inside a text
 
 Changed:

@@ -2882,7 +2882,7 @@ END SCENE
 | `get_network` | тип связи | `#_network_type` (wifi / mobile / ethernet / other / none), `#_network_online` (1/0) |
 | `get_device` | модель телефона | `#_device_model`, `#_device_manufacturer`, `#_device_android`, `#_device_sdk`, `#_device_language` |
 
-Зачем: скрипт сначала проверяет, что нужная часть есть, и только потом её использует (`device_has accelerometer` перед уровнем). Windows: `get_battery`, `get_network`, `device_has` работают по-своему (на ПК только Wi-Fi определяется как «есть»).
+Зачем: скрипт сначала проверяет, что нужная часть есть, и только потом её использует (`device_has accelerometer` перед уровнем). Windows: `get_battery` на компьютере без батареи даёт 100 и «заряжается» (с 26.12.2026); `get_network`, `device_has` работают по-своему (на ПК только Wi-Fi определяется как «есть»).
 
 ## 2. Управление телефоном
 | Команда | Синтаксис | Заметка |
