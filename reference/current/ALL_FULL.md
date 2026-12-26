@@ -186,7 +186,8 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
 ## Значения внутри текста (25.12.2026)
 
 35. **Значение вставлять прямо в текст: `"счёт #(score) из #(total)"`**, а не склеивать через
-    `$concat`. То же для имён плиток: `id="t#(k)"`. Не работает в условиях и в `call sec=`.
+    `$concat`. То же для имён плиток: `id="t#(k)"`,
+    для слов словаря: `"#(@|_result): #(n)"` и для знаков: `#(~quotes)` (с 26.12.2026). Не работает в условиях и в `call sec=`.
     Подробно: I_FUNCTIONS.md.
 
 ## Короткая запись (26.12.2026)
@@ -1127,7 +1128,7 @@ END
 
 `image=` `dimension=` `dir=` `string=` `delimiter=` `array=`
 
-    split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
+    split image=#image dimension="#(tiles_w)x#(tiles_h)" dir = #dir
       -- 13_3_puzzle, Zeile 69
     split string=#lat delimiter="," array=#list
       -- 25_4_transform_dictionary, Zeile 89
@@ -1666,7 +1667,7 @@ switch #kind
 - `$change_opacity` (1x)  `$change_opacity(#_directory_images_examples,44.png,#_directory_images_examples,55_opacit`
 - `$color` (3x)  `$color(#bgcolor_and)`
 - `$compute` (2x)  `$compute(#str)`
-- `$concat` (97x)  `$concat(#m1, ~newline, @timer2)`  (für Text mit Werten besser `"selected #(file_name)"`; alte Namen: con, conc, concate, string.concate)
+- `$concat` (34x)  `$concat("#","t_ev_",#k)`  (für Text besser `"selected #(file_name)"`, `"#(@|_result): #(n)"`; alte Namen: con, conc, concate, string.concate)
 - `$contains` (27x)  `$contains(#first_name,  #search_sub)`
 - `$copy_directory` (1x)  `$copy_directory(APPDIR/files/music, APPDIR/MYDATA/music)`
 - `$counter_files` (10x)  `$counter_files(APPDIR/files/images/flags)`
@@ -2422,7 +2423,7 @@ END SCENE
 
 Число параметров: `*` = не ограничено/не проверяется, `2` = ровно 2, `2|4` = 2 или 4, `1..3` = от 1 до 3, `2..*` = не меньше 2, `*..2` = не больше 2. Требование: `ApplicationDatabase` = нужен `db_use`, `Canvas` = графическая сцена.
 
-**Значение внутри текста** [запуск, Windows и Android, 25.12.2026]: вместо `$concat("t",#k)` писать `"t#(k)"`. `#(имя)` в кавычках заменяется значением переменной, `#(a[#i])` элементом массива. Работает в присваивании, `message`, `trace`, `log`, `id=`, `name=`, `text=`. Не работает в условиях `if`/`while`, в `call sec=` и для ключей словаря `@key`: сначала положить значение в переменную. Внутри скобок ничего не вычислять. Длинный текст переносится знаком `\` в конце строки. Знаки юникода писать прямо в тексте; код `U+231B` раскрывается, если в тексте есть `#(имя)`. `$concat(...)` нужен только для `@key`, вызовов функций, текста из одних кодов `U+xxxx`, `~semicolon` и `~quotes`; имена `con`, `conc`, `concate`, `string.concate` устарели.
+**Значение внутри текста** [запуск, Windows и Android, 25.12.2026]: вместо `$concat("t",#k)` писать `"t#(k)"`. `#(имя)` в кавычках заменяется значением переменной, `#(a[#i])` элементом массива. С 26.12.2026 внутри скобок может стоять и слово словаря, `"#(@|_number_of_tries): #(n)/#(all)"` (все формы `@key`, `@_key`, `@|key`, `@|_key`, а также `§|_#name`), и знак: `#(~quotes)`, `#(~newline)`. `~newline` и `;` можно писать прямо в тексте: `"строка 1~newlineстрока 2"`, `"1;BMW;60000"`. Работает в присваивании, `message`, `trace`, `log`, `id=`, `name=`, `text=`. Не работает в условиях `if`/`while`, в `call sec=`: сначала положить значение в переменную. В `array ... value=("#(@|_key)")` элемент остаётся пустым. Внутри скобок ничего не вычислять. Длинный текст переносится знаком `\` в конце строки. Знаки юникода писать прямо в тексте; код `U+231B` раскрывается, если в тексте есть `#(имя)`. `$concat(...)` нужен только для вызовов функций, имени переменной из частей (`$concat("#","t_",#k)`) и текста из одних кодов `U+xxxx`. В программах до 26.12.2026 `#(@key)` и `#(~знак)` не работают; имена `con`, `conc`, `concate`, `string.concate` устарели.
 
 **Место на карте** [запуск, Windows, 26.12.2026]: `$distance(#lat1,#lon1,#lat2,#lon2,"m",0)` расстояние (`"km"` или `"m"`, затем знаки после точки), `$bearing(#lat1,#lon1,#lat2,#lon2,0)` направление от первой точки ко второй в градусах: 0 север, 90 восток, 180 юг, 270 запад. Оба считают по земному шару; не писать для этого формулы с sin/cos. Стрелка компаса: `#a=#bearing-#_compass`.
 

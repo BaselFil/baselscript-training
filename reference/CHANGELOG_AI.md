@@ -20,6 +20,18 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 dictionary words inside a text
+
+Changed:
+- current/I_FUNCTIONS.md, current/M_RULES.md (rule 35)
+
+Behavioral effect:
+- Write `"#(@|_result): #(n)"` instead of `$concat(@|_result,": ",#n)`; signs: `#(~quotes)`, `#(~newline)`.
+- `;` inside quotes stays `;` in the stored value (before: an internal sign), so `$string.replace(#x,";"," ")` works.
+
+Reason:
+- engine change and runtime verification (Windows, Android emulator)
+
 ## 2026-12-26 reminders, current time
 
 Changed:

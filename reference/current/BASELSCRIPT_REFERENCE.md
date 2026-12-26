@@ -885,7 +885,7 @@ END
 
 `image=` `dimension=` `dir=` `string=` `delimiter=` `array=`
 
-    split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
+    split image=#image dimension="#(tiles_w)x#(tiles_h)" dir = #dir
       -- 13_3_puzzle, Zeile 69
     split string=#lat delimiter="," array=#list
       -- 25_4_transform_dictionary, Zeile 89
@@ -1424,7 +1424,7 @@ switch #kind
 - `$change_opacity` (1x)  `$change_opacity(#_directory_images_examples,44.png,#_directory_images_examples,55_opacit`
 - `$color` (3x)  `$color(#bgcolor_and)`
 - `$compute` (2x)  `$compute(#str)`
-- `$concat` (97x)  `$concat(#m1, ~newline, @timer2)`  (für Text mit Werten besser `"selected #(file_name)"`; alte Namen: con, conc, concate, string.concate)
+- `$concat` (34x)  `$concat("#","t_ev_",#k)`  (für Text besser `"selected #(file_name)"`, `"#(@|_result): #(n)"`; alte Namen: con, conc, concate, string.concate)
 - `$contains` (27x)  `$contains(#first_name,  #search_sub)`
 - `$copy_directory` (1x)  `$copy_directory(APPDIR/files/music, APPDIR/MYDATA/music)`
 - `$counter_files` (10x)  `$counter_files(APPDIR/files/images/flags)`
