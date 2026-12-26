@@ -5,7 +5,7 @@
 ## Уведомления по расписанию
 | Команда | Синтаксис | Статус |
 |---|---|---|
-| notification_schedule | `notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact|inexact` | [запуск] |
+| notification_schedule | `notification_schedule id=ID at="yyyy-MM-dd HH:mm:ss" timezone=AREA title="TEXT" text="TEXT" mode=exact|inexact repeat=none|daily|weekly` | [запуск] |
 | notification_cancel | `notification_cancel id=ID` | [запуск] |
 | notification_refresh | `notification_refresh` | [код] |
 | notification_permission | `notification_permission kind=notifications|exact` | [код] |
@@ -13,7 +13,7 @@
 Результаты и функции: `$notification.count()` (число запланированных) [запуск], ещё 3 функции `$notification.*` в I_FUNCTIONS.
 - Прошедшее время даёт статус `invalid` («scheduled time must be in the future»). Это не сбой, а нормальный отказ. [запуск]
 - Идентификатор неизменный: повторная постановка того же `id` заменяет задание. В MED_REMINDER `id = med_<doseId>_<yyyy-MM-dd>_<минут>`. [запуск]
-- Android: `BaselScheduler`, задания хранятся в SQLite, будильник AlarmManager; `mode=inexact` может сработать с задержкой. После обновления 2026-11-14: канал `baselscript_scheduled_reminders_v2` со звуком и вибрацией (три импульса), старый канал v1 удаляется; настройки канала меняются только созданием нового id. [запуск Android до звука; звук/вибрация собраны, но на телефоне ещё не проверены]
+- Android: `BaselScheduler`, задания хранятся в SQLite, будильник AlarmManager; `mode=inexact` может сработать с задержкой, `mode=exact` приходит точно (проверено 26.12.2026 при закрытом приложении). Полный образец с повтором и «отложить»: `REMINDER_INTERVALS_ANDROID`, правило 46 в M_RULES. После обновления 2026-11-14: канал `baselscript_scheduled_reminders_v2` со звуком и вибрацией (три импульса), старый канал v1 удаляется; настройки канала меняются только созданием нового id. [запуск Android до звука; звук/вибрация собраны, но на телефоне ещё не проверены]
 - Windows: `WinScheduler` (Program.cs), задания **только в памяти**, при закрытии программы теряются; таймер DispatcherTimer раз в 5 секунд; вывод через NotifyIcon. Нужно разрешение уведомлений Windows и выключенный «Не беспокоить». MED_REMINDER поэтому планирует заново при каждом запуске, если `$notification.count()` равен нулю. [запуск]
 - `vibrate` отдельной командой не рекомендуется: вибрация — свойство уведомления. [док]
 

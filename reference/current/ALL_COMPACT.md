@@ -214,6 +214,28 @@ Android-only features do nothing on Windows; see K_DEVICE.md.
     `@|_key` внутри массива не переводится - взять `$get_message`. [запуск]
 41. **Счёт с условием по переменной:** `SQL_SELECT COUNT(*) FROM t WHERE a=#v OUTPUT(#n)`;
     `SQL_SELECT_COUNT ... WHERE(a=#v)` даёт ошибку. [запуск, Windows]
+42. **`#_current_date_time` - всегда текущий момент** (`yyyy-MM-dd HH:mm:ss`), вызывать `$date()` заранее не
+    нужно. Исключение: после `$date(2026,12,31)` в ней эта дата, до следующего `$date()`. В программах до
+    26.12.2026 переменная пуста, пока не вызвана `$date()`; скрипт, который должен работать и там, берёт
+    `#now=$date("yyyy-MM-dd HH:mm")`. [запуск, Windows]
+43. **Имя элемента (`id=`) начинается с буквы:** `id=10` на Windows даёт ошибку, `id=m10` работает; число -
+    `$replace(#_selected_name,"m","")`. [запуск, Windows]
+44. **Переменная, имя которой собрано из частей:** `#n=$concat("#","t_ev_",#k)`, затем
+    `#label=$value($value(#n))`. Один `$value` возвращает только имя. [запуск, Windows и Android]
+45. **У `SQL_SELECT` должен быть `FROM`**; без него ошибка «Not a SELECT statement». Два момента времени
+    сравнивать как числа: `$date_format(#at,"yyyy-MM-dd HH:mm","yyyyMMddHHmm")`. [запуск, Windows]
+46. **Напоминание с выбором «за сколько».** Образец: `REMINDER_INTERVALS_ANDROID`.
+    - `mode=exact`: сигнал приходит в ту же секунду, `inexact` может опоздать. [запуск, Android]
+    - Разрешение (`notification_permission kind=notifications`) спросить до формы, а не перед самой постановкой.
+    - Имя задания из события и интервала (`ev5_3`): повторное сохранение заменяет, снятая галочка - `notification_cancel`.
+    - Статус `invalid` - время прошло; у повторяемого события взять следующий день и попробовать снова.
+    - Нажатие на уведомление запускает скрипт с `#_notification_id`; скопировать её первой строкой `init` и
+      показать «Готово / напомнить ещё раз через ...». [запуск, Android]
+    - После нажатия на уведомление возвращаться некуда: `call script=back` откроет пустое главное меню. Кнопка «<»
+      вызывает конкретный скрипт, например `call script=_examples_list`. [запуск, Android]
+    - Если скрипт только сохраняет выбор и ничего не ставит, об этом должно быть написано на экране.
+47. **Экран - для пользователя, а не для автора.** Не показывать JSON, слова SQLite и CSV, счётчики строк,
+    `x 1`, черту из дефисов между записями LIST (список рисует линию сам).
 
 
 === ФАЙЛ BASELSCRIPT_REFERENCE.md ===
@@ -291,52 +313,52 @@ END
 `file=`
 
     backup_create file=save_as_test
-      -- SAVE_AS_TEST, Zeile 23
+      -- SAVE_AS_TEST, Zeile 25
     backup_create file=auto
-      -- _backup, Zeile 28
+      -- _backup, Zeile 30
 
 ### backup_restore - 2x
 
 `file=` `dir=`
 
     backup_restore file=#_SELECTED_FILE dir=#_SELECTED_DIRECTORY
-      -- SAVE_AS_TEST, Zeile 46
+      -- SAVE_AS_TEST, Zeile 51
     backup_restore file=#_SELECTED_FILE dir=#_SELECTED_DIRECTORY
-      -- _backup, Zeile 54
+      -- _backup, Zeile 58
 
 ### brightness - 3x
 
 `level=`
 
     brightness level=auto
-      -- 43_1_device_tools, Zeile 151
+      -- 43_1_device_tools, Zeile 153
     brightness level=30
-      -- 43_1_device_tools, Zeile 264
+      -- 43_1_device_tools, Zeile 274
 
 ### calendar_add - 3x
 
 `title=` `start=` `duration=` `note=`
 
     calendar_add title="BaselScript test" start=#st duration=60 note="made by a BaselScript script"
-      -- 43_3_calendar, Zeile 78
+      -- 43_3_calendar, Zeile 85
     calendar_add title="New event" start=#st
-      -- 43_4_my_meetings, Zeile 62
+      -- 43_4_my_meetings, Zeile 70
 
 ### calendar_list - 4x
 
 `days=` `sec=`
 
     calendar_list days=1 sec=show
-      -- 43_4_my_meetings, Zeile 25
+      -- 43_4_my_meetings, Zeile 28
     calendar_list days=7 sec=show
-      -- 43_4_my_meetings, Zeile 29
+      -- 43_4_my_meetings, Zeile 33
 
 ### calendar_open - 3x
 
     calendar_open
-      -- 43_3_calendar, Zeile 89
+      -- 43_3_calendar, Zeile 97
     calendar_open
-      -- 43_4_my_meetings, Zeile 70
+      -- 43_4_my_meetings, Zeile 79
 
 ### call - 1963x
 
@@ -345,7 +367,7 @@ END
     call dialog=dia
       -- 000_template_dialog_buttons, Zeile 13
     call script=back
-      -- 000_template_dialog_buttons, Zeile 41
+      -- 000_template_dialog_buttons, Zeile 42
 
 ### case - 30x
 
@@ -359,36 +381,36 @@ END
 `type=` `bg=`
 
     CHART_BEGIN type=bars  bg=#efefef
-      -- BARS2, Zeile 48
+      -- BARS2, Zeile 76
     CHART_BEGIN type=bars bg=#efefef
-      -- BARS2, Zeile 74
+      -- BARS2, Zeile 108
 
 ### chart_bind - 6x
 
 `x=` `y=` `values=` `labels=` `colors=`
 
     CHART_BIND values=(#values_array) labels=#labels_array colors=#colors_array
-      -- DONUT2, Zeile 112
+      -- DONUT2, Zeile 72
     CHART_BIND x=#date y=(#columnA:Apples,#columnB:Bananas,#columnC:Oranges)
-      -- DOT2, Zeile 86
+      -- DOT2, Zeile 89
 
 ### chart_draw - 18x
 
 `legend_percent=`
 
     CHART_DRAW
-      -- BARS2, Zeile 57
+      -- BARS2, Zeile 88
     CHART_DRAW
-      -- BARS2, Zeile 121
+      -- BARS2, Zeile 167
 
 ### chart_from_file - 3x
 
 `file=`
 
     CHART_FROM_FILE file=APPDIR/files/examples/example_chart3 \
-      -- DOT2, Zeile 80
+      -- DOT2, Zeile 83
     CHART_FROM_FILE file=APPDIR/files/examples/example_chart3 \
-      -- DOT2, Zeile 142
+      -- DOT2, Zeile 157
 
 ### chart_labels_from_array - 4x
 
@@ -409,9 +431,9 @@ END
 ### chart_values_from_array - 4x
 
     CHART_VALUES_FROM_ARRAY #values_array=(100,160,110,180,120,50)
-      -- DONUT2, Zeile 54
+      -- DONUT2, Zeile 66
     CHART_VALUES_FROM_ARRAY #values_array=(100,160,110,180,120,50)
-      -- DONUT2, Zeile 108
+      -- DONUT2, Zeile 142
 
 ### chart_values_from_file - 11x
 
@@ -436,7 +458,7 @@ END
     clear canvas=1
       -- 05_01_draw_image, Zeile 13
     clear canvas=1
-      -- 05_02_draw_lines_and_points, Zeile 5
+      -- 05_02_draw_lines_and_points, Zeile 6
 
 ### clipboard - 9x
 
@@ -445,7 +467,7 @@ END
     clipboard set text=#pw
       -- 41_3_password_generator, Zeile 117
     clipboard set text=bs_test_123
-      -- 43_1_device_tools, Zeile 104
+      -- 43_1_device_tools, Zeile 106
 
 ### clipboard_set - 5x
 
@@ -461,14 +483,14 @@ END
 `line=` `to=` `history=`
 
     console_run line=#console_line to=#console_answer history=#console_hist
-      -- _console, Zeile 62
+      -- _console, Zeile 65
 
 ### const - 15x
 
     const #sort_vorid= order by (#first_name) DESC
-      -- 02_0_work_with_person, Zeile 5
+      -- 02_0_work_with_person, Zeile 7
     const #sort_street= order by (#street)
-      -- 02_0_work_with_person, Zeile 6
+      -- 02_0_work_with_person, Zeile 8
 
 ### contacts_list - 2x
 
@@ -482,25 +504,25 @@ END
 `file=` `to_file=` `from_directory=` `to_directory=` `from_dir=` `to_dir=` `from_file=` `hash_array=` `key_to=` `value_to=`
 
     copy file=#file_name from_dir=APPDIR/script ~
-      -- 14_12_change_content, Zeile 76
+      -- 14_12_change_content, Zeile 83
     copy file=#name_temp    to_file=#name_file
-      -- 14_12_change_content, Zeile 115
+      -- 14_12_change_content, Zeile 123
 
 ### copy_array - 1x
 
 `from=` `to=`
 
     copy_array from=#yy_array to=#yyy_array
-      -- 05_04_draw_chart_lines, Zeile 38
+      -- 05_04_draw_chart_lines, Zeile 40
 
 ### create - 111x
 
 `tile=` `text=` `y=` `x=` `w=` `form=` `id=` `h=` `s=` `n=` `c=` `act=` `sec=` `bg=`
 
     create subdirectory=#sub directory=APPDIR/files
-      -- 03_1_create_directory, Zeile 18
+      -- 03_1_create_directory, Zeile 20
     create form=1
-      -- 06_10_create_tile, Zeile 17
+      -- 06_10_create_tile, Zeile 21
 
 ### create_pdf  **(?)** - 2x
 
@@ -513,18 +535,18 @@ END
 `value=` `key=`
 
     CRYPTO_DECRYPT \
-      -- MID, Zeile 164
+      -- MID, Zeile 197
     CRYPTO_DECRYPT value=#selected_title_cipher key=#_mid_master_password OUTPUT(#edit_title)
-      -- MID_editor, Zeile 215
+      -- MID_editor, Zeile 216
 
 ### crypto_encrypt - 8x
 
 `value=` `key=`
 
     CRYPTO_ENCRYPT \
-      -- MID, Zeile 111
+      -- MID, Zeile 141
     CRYPTO_ENCRYPT value=#edit_title key=#_mid_master_password OUTPUT(#enc_title)
-      -- MID_editor, Zeile 485
+      -- MID_editor, Zeile 523
 
 ### crypto_filter_csv - 1x
 
@@ -538,43 +560,43 @@ END
 `database=` `table=` `id=`
 
     CRYPTO_REKEY_DATABASE database="MID" table="entries" id="id" \
-      -- MID_support, Zeile 534
+      -- MID_support, Zeile 560
     CRYPTO_REKEY_DATABASE database="MID" table="system_data" id="id" \
-      -- MID_support, Zeile 547
+      -- MID_support, Zeile 575
 
 ### db_backup - 4x
 
 `database=` `file=` `dir=`
 
     db_backup database="MID" file=#migration_backup_file dir=#_directory_files
-      -- MID_support, Zeile 238
+      -- MID_support, Zeile 247
     db_backup database="MID" file=#backup_file dir=#_directory_files
-      -- MID_support, Zeile 389
+      -- MID_support, Zeile 404
 
 ### db_restore - 3x
 
 `database=` `file=`
 
     db_restore database="MID" file=#migration_backup_path \
-      -- MID_support, Zeile 362
+      -- MID_support, Zeile 374
     db_restore database="MID" file=#mid_restore_file \
-      -- MID_support, Zeile 431
+      -- MID_support, Zeile 451
 
 ### db_use - 38x
 
     db_use "REMEX"
-      -- 37_reminder_examples, Zeile 17
+      -- 37_reminder_examples, Zeile 19
     db_use "REMTEST"
-      -- 37_reminder_sql, Zeile 12
+      -- 37_reminder_sql, Zeile 14
 
 ### debug - 28x
 
 `crash=`
 
     debug #_http_status #_http_ok
-      -- 04_10_http_post, Zeile 115
+      -- 04_10_http_post, Zeile 123
     debug #_http_status #_http_error
-      -- 04_10_http_post, Zeile 141
+      -- 04_10_http_post, Zeile 150
 
 ### default - 8x
 
@@ -588,23 +610,23 @@ END
 `file=` `dir=` `record=` `directory=` `subdir=` `sec=`
 
     delete record= selected file =example_person dir = APPDIR/files/examples
-      -- 02_0_work_with_person, Zeile 202
+      -- 02_0_work_with_person, Zeile 225
     delete subdir =#sub dir = APPDIR/files
-      -- 03_2_delete_directory, Zeile 17
+      -- 03_2_delete_directory, Zeile 19
 
 ### delete_records - 1x
 
 `file=` `sec=`
 
     delete_records file=_tables_fields  sec=delete_condition
-      -- _tables, Zeile 59
+      -- _tables, Zeile 67
 
 ### device_has - 14x
 
     device_has flashlight
-      -- 43_1_device_tools, Zeile 171
+      -- 43_1_device_tools, Zeile 173
     device_has all
-      -- 43_1_device_tools, Zeile 212
+      -- 43_1_device_tools, Zeile 217
 
 ### dial  **(?)** - 1x
 
@@ -617,14 +639,14 @@ END
 `dir=` `to_file=` `to_dir=` `mode=`
 
     dir_list dir=#dir  to_file=camera_list to_dir=APPDIR/MYDATA/temp  mode=only_files
-      -- 03_7_list_icons, Zeile 9
+      -- 03_7_list_icons, Zeile 10
 
 ### directory_list - 11x
 
 `target_file=` `dir=` `mode=` `target_dir=` `directory=`
 
     directory_list dir=APPDIR/MYDATA/script target_file=list
-      -- 000_template_list_from_directory, Zeile 10
+      -- 000_template_list_from_directory, Zeile 12
     directory_list dir =#DIR target_file=list
       -- 03_10_directory_list, Zeile 16
 
@@ -642,14 +664,14 @@ END
 `tile=` `y1=` `id=` `x1=` `c=` `form=` `text=` `s=` `x2=` `y2=` `fill=` `canvas=` `s_w=` `sw=`
 
     draw form=1
-      -- 02_0_work_with_person, Zeile 9
+      -- 02_0_work_with_person, Zeile 12
     draw form=2
-      -- 02_0_work_with_person, Zeile 233
+      -- 02_0_work_with_person, Zeile 258
 
 ### elseif - 2x
 
     elseif #_save_error != cancelled
-      -- _backup, Zeile 46
+      -- _backup, Zeile 49
     elseif #direction == right
       -- cannonball2, Zeile 102
 
@@ -665,32 +687,32 @@ END
 `status=` `place_name=` `category_name=` `place_id=` `entry_type=` `subtype=` `title_cipher=` `username_cipher=` `password_cipher=` `url_cipher=` `address_cipher=` `note_cipher=` `updated_at=`
 
     FIELDS(category_name=#category_edit_name) \
-      -- EXPENSA_categories, Zeile 232
+      -- EXPENSA_categories, Zeile 196
     FIELDS(category_name=#category_edit_name) \
-      -- EXPENSA_categories, Zeile 236
+      -- EXPENSA_categories, Zeile 200
 
 ### file - 176x
 
 `record=` `id=` `dir=` `directory=` `name=` `rec=` `nam=`
 
     file id=example_person record=(#last_name,#first_name,#city,#street,#birthday)
-      -- 000_template_list, Zeile 7
+      -- 000_template_list, Zeile 9
     file id=list record=(#file_name,#file_extention, #file_length,#file_date) dir=APPDIR/files
-      -- 000_template_list_from_directory, Zeile 8
+      -- 000_template_list_from_directory, Zeile 9
 
 ### fill - 1x
 
 `array=` `file=` `dir=` `fieldir=`
 
     fill array=#list2   file=example_intervals  dir=APPDIR/files/examples  fieldir=#text
-      -- 08_7_tile_spinner, Zeile 17
+      -- 08_7_tile_spinner, Zeile 19
 
 ### flashlight - 10x
 
     flashlight on
-      -- 43_1_device_tools, Zeile 177
+      -- 43_1_device_tools, Zeile 179
     flashlight off
-      -- 43_1_device_tools, Zeile 196
+      -- 43_1_device_tools, Zeile 198
 
 ### for - 64x
 
@@ -699,14 +721,14 @@ END
     for #i=0 step=1 to=#_count_of_records sec=loop
       -- 05_03_draw_chart, Zeile 76
     for #index=0 step=1 to=#_count_of_records sec=mastab
-      -- 05_04_draw_chart_lines, Zeile 40
+      -- 05_04_draw_chart_lines, Zeile 42
 
 ### foreach - 3x
 
 `sec=`
 
     foreach #line in #ev_line[] sec=add_line
-      -- 43_4_my_meetings, Zeile 49
+      -- 43_4_my_meetings, Zeile 56
     foreach #line in #ev_line[] sec=fill_row
       -- 43_6_my_day, Zeile 107
 
@@ -715,34 +737,34 @@ END
 `status=`
 
     FROM expenses \
-      -- EXPENSA_analysis, Zeile 82
+      -- EXPENSA_analysis, Zeile 66
     FROM expenses WHERE status = 'active' \
-      -- EXPENSA_analysis, Zeile 107
+      -- EXPENSA_analysis, Zeile 87
 
 ### function - 7x
 
     FUNCTION fact(#n)
-      -- 34_functions, Zeile 39
+      -- 34_functions, Zeile 42
     FUNCTION square(#x)
-      -- 34_functions, Zeile 48
+      -- 34_functions, Zeile 52
 
 ### get - 2x
 
 `record=` `file=`
 
     get record=#index  file=example_result
-      -- 14_6_get_record, Zeile 22
+      -- 14_6_get_record, Zeile 23
     get record=#index  file=example_result
-      -- 14_6_get_record, Zeile 55
+      -- 14_6_get_record, Zeile 60
 
 ### get_battery - 4x
 
 `to=` `charging=`
 
     get_battery to=#bat charging=#ch
-      -- 43_11_text_demo, Zeile 5
+      -- 43_11_text_demo, Zeile 6
     get_battery
-      -- 43_1_device_tools, Zeile 46
+      -- 43_1_device_tools, Zeile 48
 
 ### get_location - 4x
 
@@ -756,25 +778,25 @@ END
 ### get_network - 4x
 
     get_network
-      -- 43_1_device_tools, Zeile 65
+      -- 43_1_device_tools, Zeile 67
     get_network
-      -- 43_1_device_tools, Zeile 232
+      -- 43_1_device_tools, Zeile 239
 
 ### get_sensor - 12x
 
 `type=` `sec=`
 
     get_sensor type=accelerometer sec=q_acc_done
-      -- 43_2_device_sensors, Zeile 50
+      -- 43_2_device_sensors, Zeile 55
     get_sensor type=gyroscope sec=q_gyro_done
-      -- 43_2_device_sensors, Zeile 74
+      -- 43_2_device_sensors, Zeile 80
 
 ### group - 5x
 
     GROUP BY category_name ORDER BY category_name ASC \
-      -- EXPENSA_analysis, Zeile 108
+      -- EXPENSA_analysis, Zeile 88
     GROUP BY place_name \
-      -- EXPENSA_analysis, Zeile 126
+      -- EXPENSA_analysis, Zeile 102
 
 ### http_get - 6x
 
@@ -783,7 +805,7 @@ END
     http_get url=#addr header="User-Agent: curl/8.0" timeout=15 sec=got_weather onerror_section=failed
       -- 04_8_weather_by_city, Zeile 99
     http_get url=abc onerror_section=failed1
-      -- 17_14_test_onerror, Zeile 31
+      -- 17_14_test_onerror, Zeile 33
 
 ### include - 6x
 
@@ -795,7 +817,7 @@ END
 ### local - 2x
 
     local #m
-      -- 34_functions, Zeile 43
+      -- 34_functions, Zeile 46
     local #r
       -- my_functions, Zeile 6
 
@@ -804,14 +826,14 @@ END
     log "#L="+#y2
       -- 05_07_draw_pendel, Zeile 20
     log #ddx+" "+#ddy
-      -- 05_17_moving_circles, Zeile 38
+      -- 05_17_moving_circles, Zeile 39
 
 ### merge - 1x
 
 `f1=` `f2=` `f3=`
 
     merge f1=example_cars  f2=example_cars f3=merge_cars
-      -- 14_9_merge_files, Zeile 11
+      -- 14_9_merge_files, Zeile 12
 
 ### message - 447x
 
@@ -827,25 +849,25 @@ END
 `inexact=` `exact=` `count=` `ages=` `users=`
 
     message_long "directory #(sub) was deleted"
-      -- 03_2_delete_directory, Zeile 19
-    message_long "error->  directory #(sub) not exist or the paramers are bad"
       -- 03_2_delete_directory, Zeile 21
+    message_long "error->  directory #(sub) not exist or the paramers are bad"
+      -- 03_2_delete_directory, Zeile 23
 
 ### music - 7x
 
 `mode=` `volume=` `file=` `dir=` `position=`
 
     music mode=start file=#music dir = #_directory_music_examples
-      -- 15_0_play_music, Zeile 37
+      -- 15_0_play_music, Zeile 41
     music volume=#volume
-      -- 15_0_play_music, Zeile 40
+      -- 15_0_play_music, Zeile 44
 
 ### note - 2x
 
     Note: Vertical offset and Y-step spacing are customizable.
       -- 05_04_draw_chart_lines, Zeile 17
     note LIKE '%' || #filter_text_query || '%' OR \
-      -- EXPENSA_filters, Zeile 240
+      -- EXPENSA_filters, Zeile 246
 
 ### notification - 4x
 
@@ -861,57 +883,57 @@ END
 `id=`
 
     notification_cancel id=test_1
-      -- 36_reminder, Zeile 38
+      -- 36_reminder, Zeile 43
     notification_cancel id=test_rep
-      -- 36_reminder_repeat, Zeile 49
+      -- 36_reminder_repeat, Zeile 55
 
 ### notification_permission - 4x
 
 `kind=`
 
     notification_permission kind=notifications
-      -- MED_REMINDER, Zeile 49
+      -- MED_REMINDER, Zeile 153
     notification_permission kind=notifications
-      -- REGULAR_REMINDER, Zeile 224
+      -- REGULAR_REMINDER, Zeile 223
 
 ### notification_refresh - 3x
 
 `mode=`
 
     notification_refresh
-      -- 37_reminder_examples, Zeile 157
+      -- 37_reminder_examples, Zeile 174
     notification_refresh
-      -- 37_reminder_sql, Zeile 93
+      -- 37_reminder_sql, Zeile 103
 
 ### notification_schedule - 20x
 
 `id=` `at=` `title=` `text=` `mode=` `repeat=` `db=` `sql=` `skip_empty=` `paid=`
 
     notification_schedule id=test_1 at=#at title="BaselScript" text="Test reminder" mode=inexact
-      -- 36_reminder, Zeile 25
+      -- 36_reminder, Zeile 28
     notification_schedule id=test_rep at=#at title="BaselScript" text="Repeat test (daily)" mode=inexact
       -- 36_reminder_repeat, Zeile 28
 
 ### order - 10x
 
     ORDER BY place_name ASC \
-      -- EXPENSA_analysis, Zeile 127
+      -- EXPENSA_analysis, Zeile 103
     ORDER BY amount DESC LIMIT 20 \
-      -- EXPENSA_analysis, Zeile 144
+      -- EXPENSA_analysis, Zeile 116
 
 ### output - 28x
 
     OUTPUT(#_directory_files,AN_TOTAL.csv)
-      -- EXPENSA_analysis, Zeile 84
+      -- EXPENSA_analysis, Zeile 68
     OUTPUT(#_directory_files,AN_CATEGORY.csv)
-      -- EXPENSA_analysis, Zeile 109
+      -- EXPENSA_analysis, Zeile 89
 
 ### pick_date - 1x
 
 `sec=`
 
     pick_date sec=dp_got
-      -- _date_pick, Zeile 21
+      -- _date_pick, Zeile 22
 
 ### pick_file - 1x
 
@@ -925,7 +947,7 @@ END
 `time=` `sec=`
 
     pick_time time=#cal_time sec=got_time
-      -- 43_3_calendar, Zeile 57
+      -- 43_3_calendar, Zeile 62
 
 ### preformat - 1x
 
@@ -937,82 +959,82 @@ END
 ### print - 4x
 
     print option_2
-      -- 08_10_tile_rect, Zeile 51
+      -- 08_10_tile_rect, Zeile 58
     print "selected "+#name
-      -- 14_4_read_file, Zeile 93
+      -- 14_4_read_file, Zeile 102
 
 ### read - 151x
 
 `file=` `dir=` `sort=` `directory=` `act=` `sec=` `to_string=` `header=` `script=` `delimiter=` `record=` `select_action=` `action=`
 
     read file=example_person dir = APPDIR/files/examples
-      -- 000_template_list, Zeile 8
+      -- 000_template_list, Zeile 10
     read file= list act= filter
-      -- 000_template_list_from_directory, Zeile 11
+      -- 000_template_list_from_directory, Zeile 14
 
 ### reload - 4x
 
     reload _global
-      -- _globals, Zeile 49
+      -- _globals, Zeile 57
     reload _global
-      -- _globals, Zeile 112
+      -- _globals, Zeile 128
 
 ### remove - 1x
 
 `array=` `index=`
 
     remove array=#arr index=#n
-      -- 35_array_commands, Zeile 36
+      -- 35_array_commands, Zeile 37
 
 ### reverse - 1x
 
 `array=`
 
     reverse array=#arr
-      -- 35_array_commands, Zeile 31
+      -- 35_array_commands, Zeile 32
 
 ### rewrite - 20x
 
 `from_f=` `from_d=` `section=` `to_f=` `to_d=` `to_file=` `file=` `sec=` `from_file=` `from_del=`
 
     rewrite file=#name_temp to_file=temp  sec=modi_record
-      -- 14_12_change_content, Zeile 111
+      -- 14_12_change_content, Zeile 119
     rewrite from_file=example_person to_file=person2  section=skip_record
-      -- 14_20_restructuring, Zeile 41
+      -- 14_20_restructuring, Zeile 44
 
 ### run - 14x
 
 `from=` `to=` `program=` `parameter=`
 
     run from=#function to=#result
-      -- 17_1_test_function_math, Zeile 74
+      -- 17_1_test_function_math, Zeile 78
     run from=#function to=#result
-      -- 17_1_test_function_math, Zeile 103
+      -- 17_1_test_function_math, Zeile 110
 
 ### save - 51x
 
 `file=` `dir=` `directory=` `mode=` `encrypting=` `script=` `from_string=` `record=` `del=` `records=` `d=`
 
     save file=cities dir = APPDIR/files/examples
-      -- 14_11_encrypting_files, Zeile 61
+      -- 14_11_encrypting_files, Zeile 71
     save file=cities dir = APPDIR/files/examples encrypting= yes
-      -- 14_11_encrypting_files, Zeile 74
+      -- 14_11_encrypting_files, Zeile 84
 
 ### save_as - 3x
 
 `file=` `dir=` `name=`
 
     save_as file=#_backup_file dir=APPDIR/MYDATA/backup
-      -- SAVE_AS_TEST, Zeile 29
+      -- SAVE_AS_TEST, Zeile 31
     save_as file=example_person dir=APPDIR/files/examples name=people_copy
-      -- SAVE_AS_TEST, Zeile 34
+      -- SAVE_AS_TEST, Zeile 37
 
 ### save_text - 1x
 
 `file=` `dir=` `text=`
 
     save_text file=#file dir=APPDIR/MYDATA/temp text=#_clipboard
-      -- _import_paste, Zeile 27
+      -- _import_paste, Zeile 45
 
 ### search - 1x
 
@@ -1024,43 +1046,43 @@ END
 ### sec - 11x
 
     SEC back
-      -- 14_20_restructuring, Zeile 19
+      -- 14_20_restructuring, Zeile 21
     SEC concate_names
-      -- 14_20_restructuring, Zeile 62
+      -- 14_20_restructuring, Zeile 66
 
 ### select - 5x
 
 `type=`
 
     SELECT SUBSTR(date,1,4) || '-' || SUBSTR(date,6,2) AS month, SUM(amount) AS total, 0 AS sort_order \
-      -- EXPENSA_analysis, Zeile 160
+      -- EXPENSA_analysis, Zeile 129
     SELECT 'GESAMT' AS month, SUM(amount) AS total, 1 AS sort_order \
-      -- EXPENSA_analysis, Zeile 163
+      -- EXPENSA_analysis, Zeile 132
 
 ### select_record - 1x
 
 `fields=` `values=`
 
     select_record fields=(#typ,#fragment) values=(#_typ,#_fragment)
-      -- _setting_parameters, Zeile 130
+      -- _setting_parameters, Zeile 147
 
 ### set - 147x
 
 `id=` `form=` `visible=` `tile=` `name=` `text=` `value=` `c=` `x1=` `hash_array=` `touch_and_move=` `bg=` `key=` `y1=`
 
     set c="black"   id=b1
-      -- 05_09_draw_3balls, Zeile 29
+      -- 05_09_draw_3balls, Zeile 30
     set c="gray"  id=b1
-      -- 05_09_draw_3balls, Zeile 32
+      -- 05_09_draw_3balls, Zeile 33
 
 ### share - 4x
 
 `title=` `text=` `file=` `dir=`
 
     share text=#st_order title=#d_drug
-      -- MED_STOCK, Zeile 248
+      -- MED_STOCK, Zeile 299
     share text="Hello from BaselScript" title="BaselScript"
-      -- SHARE_TEST, Zeile 16
+      -- SHARE_TEST, Zeile 20
 
 ### show_pdf  **(?)** - 2x
 
@@ -1079,9 +1101,9 @@ END
 `array=` `order=`
 
     sort array=#arr
-      -- 35_array_commands, Zeile 19
+      -- 35_array_commands, Zeile 20
     sort array=#arr order=desc
-      -- 35_array_commands, Zeile 23
+      -- 35_array_commands, Zeile 24
 
 ### sound - 5x
 
@@ -1090,16 +1112,16 @@ END
     sound mode=start file="chimes.wav" directory=APPDIR/MYDATA/sound
       -- 13_3_puzzle, Zeile 180
     sound mode=start  file= #_directory_sound_examples/#sound
-      -- 16_0_play_sound, Zeile 215
+      -- 16_0_play_sound, Zeile 217
 
 ### speak - 6x
 
 `text=` `sec=` `lang=`
 
     speak text=#t sec=said
-      -- 43_10_talking_clock, Zeile 34
+      -- 43_10_talking_clock, Zeile 39
     speak text=#t lang=de sec=said
-      -- 43_10_talking_clock, Zeile 42
+      -- 43_10_talking_clock, Zeile 48
 
 ### split - 2x
 
@@ -1108,60 +1130,60 @@ END
     split image=#image dimension=$concat(#tiles_w,"x",#tiles_h) dir = #dir
       -- 13_3_puzzle, Zeile 69
     split string=#lat delimiter="," array=#list
-      -- 25_4_transform_dictionary, Zeile 84
+      -- 25_4_transform_dictionary, Zeile 89
 
 ### sql_create_table - 38x
 
     SQL_CREATE_TABLE table(med_dose) fields(id:INTEGER_PRIMARY_KEY,dose:TEXT)
-      -- 37_reminder_examples, Zeile 18
+      -- 37_reminder_examples, Zeile 20
     SQL_CREATE_TABLE table(bills) fields(id:INTEGER_PRIMARY_KEY,paid:INTEGER)
-      -- 37_reminder_examples, Zeile 19
+      -- 37_reminder_examples, Zeile 21
 
 ### sql_delete - 23x
 
 `id=` `person_id=` `drug_id=` `nid=` `entry_type=` `dose_time=` `termin_id=` `name=`
 
     SQL_DELETE table(med_dose)
-      -- 37_reminder_examples, Zeile 93
+      -- 37_reminder_examples, Zeile 102
     SQL_DELETE table(med_dose)
-      -- 37_reminder_examples, Zeile 100
+      -- 37_reminder_examples, Zeile 110
 
 ### sql_drop_table - 12x
 
     SQL_DROP_TABLE table(expenses)
-      -- EXPENSA_support, Zeile 708
+      -- EXPENSA_support, Zeile 508
     SQL_DROP_TABLE table(places)
-      -- EXPENSA_support, Zeile 729
+      -- EXPENSA_support, Zeile 527
 
 ### sql_ensure_column - 26x
 
     SQL_ENSURE_COLUMN table(med_dose) field(drug_id:INTEGER)
-      -- MED_REMINDER, Zeile 35
+      -- MED_REMINDER, Zeile 139
     SQL_ENSURE_COLUMN table(med_log) field(drug_id:INTEGER)
-      -- MED_REMINDER, Zeile 36
+      -- MED_REMINDER, Zeile 140
 
 ### sql_exist - 34x
 
 `type=` `name=`
 
     SQL_EXIST expenses OUTPUT(#table_expenses_exists)
-      -- EXPENSA, Zeile 71
+      -- EXPENSA, Zeile 47
     SQL_EXIST expenses OUTPUT(#expenses_table_exists)
-      -- EXPENSA_list, Zeile 73
+      -- EXPENSA_list, Zeile 50
 
 ### sql_insert - 75x
 
     SQL_INSERT INTO intake_log(at,note) VALUES(#now,'taken')
-      -- 37_reminder_examples, Zeile 80
-    SQL_INSERT INTO intake_log(at,note) VALUES(#now,'skipped')
       -- 37_reminder_examples, Zeile 87
+    SQL_INSERT INTO intake_log(at,note) VALUES(#now,'skipped')
+      -- 37_reminder_examples, Zeile 95
 
 ### sql_security_add_protected_script - 13x
 
 `master=` `script=`
 
     SQL_SECURITY_ADD_PROTECTED_SCRIPT master="EXPENSA" script="EXPENSA" OUTPUT(#_protected_add_result)
-      -- EXPENSA_support, Zeile 672
+      -- EXPENSA_support, Zeile 479
     SQL_SECURITY_ADD_PROTECTED_SCRIPT master="EXPENSA" script="EXPENSA_list" OUTPUT(#_protected_add_resu
       -- EXPENSA_support, Zeile 673
 
@@ -1170,62 +1192,62 @@ END
 `old=` `new=`
 
     SQL_SECURITY_CHANGE_ACCESS_KEY old=#_old_access_key  new=#_new_access_key OUTPUT(#_security_result)
-      -- EXPENSA_support, Zeile 260
+      -- EXPENSA_support, Zeile 164
 
 ### sql_security_disable_access_key - 1x
 
 `key=`
 
     SQL_SECURITY_DISABLE_ACCESS_KEY key=#_old_access_key OUTPUT(#_security_result)
-      -- EXPENSA_support, Zeile 307
+      -- EXPENSA_support, Zeile 195
 
 ### sql_security_init_protected_scripts - 2x
 
     SQL_SECURITY_INIT_PROTECTED_SCRIPTS OUTPUT(#_protected_init_result)
-      -- EXPENSA_support, Zeile 670
+      -- EXPENSA_support, Zeile 477
     SQL_SECURITY_INIT_PROTECTED_SCRIPTS OUTPUT(#_protected_init_result)
-      -- MID_support, Zeile 597
+      -- MID_support, Zeile 628
 
 ### sql_security_set_access_key - 1x
 
 `key=`
 
     SQL_SECURITY_SET_ACCESS_KEY key=#_new_access_key OUTPUT(#_security_result)
-      -- EXPENSA_support, Zeile 186
+      -- EXPENSA_support, Zeile 111
 
 ### sql_security_verify_access_key - 1x
 
 `key=`
 
     SQL_SECURITY_VERIFY_ACCESS_KEY key=#_entered_access_key OUTPUT(#_access_ok)
-      -- EXPENSA, Zeile 97
+      -- EXPENSA, Zeile 75
 
 ### sql_select - 131x
 
 `id=` `person_id=` `drug_id=` `name=` `tablets=` `termin_id=` `type=`
 
     SQL_SELECT SUM(amount) \
-      -- EXPENSA_analysis, Zeile 81
+      -- EXPENSA_analysis, Zeile 65
     SQL_SELECT category_name, SUM(amount) \
-      -- EXPENSA_analysis, Zeile 106
+      -- EXPENSA_analysis, Zeile 86
 
 ### sql_select_count - 62x
 
 `termin_id=` `minutes_before=` `id=`
 
     SQL_SELECT_COUNT TABLE(expenses) OUTPUT(#expenses_count)
-      -- EXPENSA_support, Zeile 397
+      -- EXPENSA_support, Zeile 262
     SQL_SELECT_COUNT TABLE(categories) OUTPUT(#categories_count)
-      -- EXPENSA_support, Zeile 417
+      -- EXPENSA_support, Zeile 280
 
 ### sql_update - 34x
 
 `id=` `cur_person=` `name=` `drug_id=` `dose_time=` `tablets=` `status=` `person_id=` `stock_shared=` `stock=` `lead1=` `lead2=` `planned_on=` `enabled=`
 
     SQL_UPDATE table(categories) \
-      -- EXPENSA_categories, Zeile 231
+      -- EXPENSA_categories, Zeile 195
     SQL_UPDATE table(expenses) \
-      -- EXPENSA_categories, Zeile 235
+      -- EXPENSA_categories, Zeile 199
 
 ### start - 38x
 
@@ -1248,16 +1270,16 @@ END
 `type=` `sec=` `interval=` `force=`
 
     start_sensor type=shake sec=shaken force=2.2
-      -- 43_2_device_sensors, Zeile 303
+      -- 43_2_device_sensors, Zeile 320
     start_sensor type=steps sec=step_show interval=1000
-      -- 43_2_device_sensors, Zeile 316
+      -- 43_2_device_sensors, Zeile 335
 
 ### start_timer - 5x
 
 `number=` `interval=` `sec=`
 
     start_timer number=1 interval=150 sec=timer1
-      -- 05_24_moving_snake, Zeile 39
+      -- 05_24_moving_snake, Zeile 40
     start_timer number=1 interval=#ms sec=hide_row
       -- 13_5_color_memory, Zeile 108
 
@@ -1268,7 +1290,7 @@ END
     stop timer=2
       -- 05_14_draw_rotate, Zeile 50
     stop timer=1
-      -- 05_19_draw_lights, Zeile 40
+      -- 05_19_draw_lights, Zeile 41
 
 ### stop_compass - 7x
 
@@ -1289,16 +1311,16 @@ END
 `type=`
 
     stop_sensor
-      -- 43_2_device_sensors, Zeile 329
+      -- 43_2_device_sensors, Zeile 349
     stop_sensor
-      -- 43_2_device_sensors, Zeile 334
+      -- 43_2_device_sensors, Zeile 355
 
 ### stop_timer - 14x
 
 `number=`
 
     stop_timer number=1
-      -- 05_24_moving_snake, Zeile 131
+      -- 05_24_moving_snake, Zeile 136
     stop_timer number=1
       -- 13_5_color_memory, Zeile 82
 
@@ -1339,94 +1361,94 @@ switch #kind
     timer number =1  sec=ontimer1
       -- 05_07_draw_pendel, Zeile 13
     timer number=1 interval=2000 act=timer1
-      -- 05_19_draw_lights, Zeile 17
+      -- 05_19_draw_lights, Zeile 18
 
 ### trace - 64x
 
 `status=` `zeitzone=` `ort=` `err=` `result=` `time=` `count=` `exact=` `due=` `doses=` `id=` `autotest=` `cancel=` `inexact=`
 
     trace "#x="+#x
-      -- 05_18_draw_spiral, Zeile 32
+      -- 05_18_draw_spiral, Zeile 33
     trace "#y="+#y
-      -- 05_18_draw_spiral, Zeile 36
+      -- 05_18_draw_spiral, Zeile 37
 
 ### trace_asis - 3x
 
     trace_asis "#(FILE)=> #(text)"
-      -- test_script_content, Zeile 92
+      -- test_script_content, Zeile 101
     trace_asis "#(FILE)=> #(text)"
-      -- test_script_content, Zeile 98
+      -- test_script_content, Zeile 107
 
 ### unique - 1x
 
 `array=`
 
     unique array=#arr
-      -- 35_array_commands, Zeile 27
+      -- 35_array_commands, Zeile 28
 
 ### update_current - 1x
 
 `file=` `directory=`
 
     update_current file=#file directory=APPDIR/MYDATA/system
-      -- _setting_parameters, Zeile 173
+      -- _setting_parameters, Zeile 193
 
 ### update_current_record - 8x
 
 `file=` `directory=` `dir=`
 
     update_current_record file= example_person dir = APPDIR/files/examples
-      -- 02_0_work_with_person, Zeile 261
+      -- 02_0_work_with_person, Zeile 288
     update_current_record file=my_links
-      -- 04_6_my_links, Zeile 102
+      -- 04_6_my_links, Zeile 111
 
 ### update_file - 2x
 
 `id=` `act=` `sec=`
 
     update_file id=#file act=update
-      -- _setting_parameters, Zeile 248
+      -- _setting_parameters, Zeile 277
     update_file  id=_tables_fields sec=update
-      -- _tables, Zeile 148
+      -- _tables, Zeile 166
 
 ### update_record - 1x
 
 `file=`
 
     update_record  file=example_person
-      -- 14_10_edit, Zeile 69
+      -- 14_10_edit, Zeile 78
 
 ### update_records - 1x
 
 `file=` `sec=`
 
     update_records file=example_person sec=condition
-      -- 14_15_update_records, Zeile 37
+      -- 14_15_update_records, Zeile 38
 
 ### values - 12x
 
     VALUES (#edit_status,#edit_place_id,#edit_place_name,\
-      -- EXPENSA_editor, Zeile 446
+      -- EXPENSA_editor, Zeile 405
     VALUES (#expense_status,#expense_place_id,#expense_place_name, \
-      -- EXPENSA_support, Zeile 662
+      -- EXPENSA_support, Zeile 468
 
 ### where - 19x
 
 `status=` `id=` `data_key=` `category_id=` `place_id=`
 
     WHERE status = 'active' \
-      -- EXPENSA_analysis, Zeile 83
+      -- EXPENSA_analysis, Zeile 67
     WHERE status = 'active' \
-      -- EXPENSA_analysis, Zeile 125
+      -- EXPENSA_analysis, Zeile 101
 
 ### write_record - 38x
 
 `file=` `directory=` `dir=` `fields=` `encrypting=` `sec=`
 
     write_record file=example_person dir = APPDIR/files/examples
-      -- 02_0_work_with_person, Zeile 259
+      -- 02_0_work_with_person, Zeile 286
     write_record file=my_links
-      -- 04_6_my_links, Zeile 100
+      -- 04_6_my_links, Zeile 109
 
 ## Kacheln, nach Block
 

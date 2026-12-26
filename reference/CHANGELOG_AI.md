@@ -20,6 +20,19 @@ Reason:
 A runtime-tested correction is not part of the public reference until it is written
 into the authoritative routed semantic file. Chat history alone is not the reference.
 
+## 2026-12-26 reminders, current time
+
+Changed:
+- current/M_RULES.md (rules 42-47), current/F_NOTIFY_TIMERS.md
+
+Behavioral effect:
+- `#_current_date_time` is always the present moment; `$date()` is no longer needed before it.
+- A reminder app really plans notifications (mode=exact) and offers "remind again later"; the screen shows no technical details.
+- Element ids start with a letter; a variable with a composed name is read with `$value($value(#n))`.
+
+Reason:
+- engine change and runtime verification (Windows, Android emulator)
+
 ## 2026-12-26 loops, menus, arrays
 
 Changed:
