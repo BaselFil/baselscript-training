@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2027</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#101c46}
+svg{display:block;width:100vw;height:100vh;height:100dvh;overflow:visible}
+#foot{font:600 38px "Segoe UI",Arial,sans-serif;color:#26324f;text-align:center;line-height:1.3}
+#foot small{font-size:.84em;font-weight:400;color:#4a5a85} #foot .on{color:#d6293b}
+#button,#lang{cursor:pointer} #button:focus{outline:none} #button:focus-visible rect{stroke:#26324f}
+#lang{position:fixed;right:10px;top:10px;min-width:44px;height:44px;border:0;border-radius:22px;background:#ffffff2e;color:#fff;font:600 16px Arial}
+.snow{opacity:.65;animation:fall 9s linear infinite}
+.fire,.ball,.nod,.hop,.knob{transform-box:fill-box;transform-origin:center}
+.fire{opacity:.8} .nod{transform-origin:50% 90%} .hop{transform-origin:50% 100%}
+.knob{animation:knob 1.4s ease-in-out infinite}
+.glass{transform-box:fill-box;transform-origin:50% 100%}
+.party .glass{animation:clink 1.24s ease-in-out infinite}.party .back{animation-name:clink2}
+.party .sway{animation:sway 1.24s ease-in-out infinite}.sway{transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+.party .cork{animation:cork 2.48s ease-out infinite}
+@keyframes clink{50%{transform:rotate(14deg) translateY(-10px)}}@keyframes clink2{50%{transform:rotate(-14deg) translateY(-10px)}}
+@keyframes cork{0%,20%{transform:none}45%{transform:translateY(-70px) rotate(30deg)}70%,100%{transform:none}}
+.party .knob{animation:none}
+.party .fire{animation:fire 1.5s ease-out infinite}
+.party .ball{animation:knob .62s ease-in-out infinite}
+.party .nod{animation:nod 1.24s ease-in-out infinite}
+.party .hop{animation:hop .62s ease-in-out infinite}
+@keyframes fall{from{transform:translateY(-60px);opacity:0}15%,85%{opacity:.65}to{transform:translateY(110px);opacity:0}}
+@keyframes fire{from{transform:scale(.1);opacity:1}70%{opacity:1}to{transform:scale(1.25);opacity:0}}
+@keyframes knob{50%{transform:scale(1.06)}}
+@keyframes nod{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes hop{50%{transform:translateY(-26px) rotate(3deg)}}
+text{font-family:"Segoe UI",Arial,sans-serif;text-anchor:middle}
+.t{font-family:Georgia,serif;font-weight:bold}
+</style></head><body>
+<svg id="card" viewBox="0 0 1600 1290">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c46"/><stop offset="1" stop-color="#3b5596"/></linearGradient>
+<mask id="bites"><rect width="1600" height="1130" fill="#fff"/><g fill="#000">
+<circle cx="440" cy="500" r="42"/><circle cx="470" cy="560" r="46"/><circle cx="425" cy="610" r="40"/><circle cx="480" cy="655" r="50"/>
+<circle cx="450" cy="725" r="44"/><circle cx="520" cy="745" r="48"/></g></mask>
+<g id="cup" stroke-linejoin="round"><path d="M-31 -108 H31 Q32 -52 0 -48 Q-32 -52 -31 -108Z" fill="#fffdf6"/><ellipse cy="-108" rx="31" ry="7" fill="#fff1d6"/><path d="M-34 -135 Q-40 -50 0 -46 Q40 -50 34 -135Z M0 -46 V-4 M-26 -2 H26" fill="#bfe3ff44" stroke="#7f9ccc" stroke-width="5" stroke-linecap="round"/></g></defs>
+<rect x="-3000" y="-1500" width="7600" height="1500" fill="#101c46"/><rect x="-3000" y="-1" width="7600" height="1000" fill="url(#sky)"/>
+<g id="far"></g>
+<path d="M-3000 880 H0 Q400 820 800 870 T1600 850 H4600 V4000 H-3000Z" fill="#eef4ff"/>
+<path d="M-3000 985 H0 Q500 930 1000 985 T1600 965 H4600 V4000 H-3000Z" fill="#dbe6fa"/>
+
+<g transform="translate(93 427) scale(.55)"><!-- tree -->
+<g mask="url(#bites)">
+<rect x="305" y="850" width="50" height="75" fill="#7a4a26"/>
+<path d="M330 560 L560 860 Q330 900 100 860Z" fill="#1f7a43"/>
+<path d="M330 440 L510 690 Q330 730 150 690Z" fill="#27904f"/>
+<path d="M330 320 L460 530 Q330 565 200 530Z" fill="#31a65d"/>
+<g fill="none" stroke="#ffd65a" stroke-width="7"><path d="M225 500 Q330 545 430 490"/><path d="M180 655 Q330 715 470 640"/><path d="M130 825 Q330 885 530 820"/></g>
+</g>
+<path id="star" fill="#ffd65a"/>
+<g id="balls"></g><g stroke="#26324f" stroke-width="4"><circle cx="295" cy="595" r="27" fill="#fff"/><circle cx="360" cy="595" r="27" fill="#fff"/></g><circle cx="305" cy="597" r="10" fill="#26324f"/><circle cx="370" cy="597" r="10" fill="#26324f"/><path d="M300 655 Q328 628 356 655" fill="none" stroke="#26324f" stroke-width="8" stroke-linecap="round"/></g>
+
+<g transform="translate(293 233) scale(.75)"><!-- snowman without a nose -->
+<g id="man"><g class="hop"><g stroke="#b9c9e6" stroke-width="4">
+<path d="M1310 790 L1235 715 M1235 715 l-4 -28 M1235 715 l-27 2 M1470 790 L1545 715 M1545 715 l4 -28 M1545 715 l27 2" stroke="#6b4526" stroke-width="10" stroke-linecap="round"/>
+<circle cx="1390" cy="890" r="112" fill="#fff"/><circle cx="1390" cy="755" r="84" fill="#fff"/><circle cx="1390" cy="640" r="64" fill="#fff"/></g>
+<g fill="#26324f"><rect x="1325" y="572" width="130" height="16" rx="6"/><rect x="1348" y="490" width="84" height="88" rx="6"/><circle cx="1390" cy="735" r="8"/><circle cx="1390" cy="775" r="8"/><circle cx="1390" cy="875" r="8"/></g>
+<rect x="1348" y="552" width="84" height="18" fill="#d6293b"/>
+<circle cx="1367" cy="628" r="15" fill="#fff" stroke="#26324f" stroke-width="4"/><circle cx="1413" cy="628" r="15" fill="#fff" stroke="#26324f" stroke-width="4"/>
+<circle cx="1361" cy="630" r="6" fill="#26324f"/><circle cx="1407" cy="630" r="6" fill="#26324f"/>
+<circle cx="1390" cy="652" r="5" fill="#b9c9e6"/>
+<ellipse cx="1390" cy="678" rx="11" ry="14" fill="#26324f"/></g></g>
+
+</g><g id="people"></g><g transform="translate(237 114) scale(.75)"><path d="M751 720 Q900 740 920 1000 H582 Q602 740 751 720Z" fill="#fffaf0" stroke="#8f8574" stroke-width="5"/>
+<!-- scarf -->
+<path d="M668 745 Q750 800 850 735 L862 785 Q760 850 672 795Z" fill="#d6293b"/><path d="M820 775 L880 890 L830 905 L785 800Z" fill="#b81f31"/>
+<g fill="#fff"><path d="M811 850 l47 -14 7 14 -47 14z"/></g>
+<g class="nod">
+<g stroke="#8f8574" stroke-width="5" stroke-linejoin="round">
+<path d="M700 440 Q650 360 690 290 Q710 350 752 425Z" fill="#c9a66b"/><path d="M800 440 Q850 360 810 290 Q790 350 748 425Z" fill="#c9a66b"/>
+<path d="M660 500 Q570 480 540 535 Q600 575 668 545Z" fill="#fffaf0"/><path d="M842 500 Q930 480 962 535 Q900 575 834 545Z" fill="#fffaf0"/>
+<path d="M722 735 Q735 830 752 845 Q772 825 785 735Z" fill="#fff"/>
+<path d="M655 510 Q655 425 751 425 Q847 425 847 510 Q845 570 858 640 Q862 752 751 754 Q640 752 644 640 Q657 570 655 510Z" fill="#fffaf0"/>
+</g>
+<ellipse cx="672" cy="672" rx="34" ry="28" fill="#ffc2b8"/><ellipse cx="832" cy="672" rx="34" ry="28" fill="#ffc2b8"/>
+<g stroke="#4b4036" stroke-width="5"><circle cx="708" cy="535" r="36" fill="#fff"/><circle cx="795" cy="535" r="36" fill="#fff"/></g>
+<rect x="686" y="532" width="34" height="15" rx="7" fill="#2b231c"/><rect x="773" y="532" width="34" height="15" rx="7" fill="#2b231c"/>
+<path d="M672 482 Q704 452 738 474 M765 474 Q799 452 831 482" stroke="#8f8574" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M732 618 Q751 608 770 618 Q768 642 751 646 Q734 642 732 618Z" fill="#e98c8c"/>
+<path d="M751 646 V668 M690 680 Q751 725 812 680" stroke="#4b4036" stroke-width="6" fill="none" stroke-linecap="round"/>
+<!-- fir branch and carrot in the mouth -->
+<g id="mouth" style="display:none"><ellipse cx="751" cy="706" rx="44" ry="32" fill="#5a2430"/><ellipse cx="751" cy="722" rx="26" ry="14" fill="#f08a94"/></g><g id="branch" transform="translate(705 690) rotate(168)"></g>
+<g transform="translate(795 692) rotate(18)"><path d="M0 -15 L105 0 L0 15Z" fill="#ff8a2b" stroke="#c95f10" stroke-width="3"/><path d="M28 -10 v9 M52 8 v-8 M72 -4 v6" stroke="#c95f10" stroke-width="3"/></g>
+<!-- garland on the horns -->
+<path d="M672 372 Q750 450 835 372 Q890 440 905 520" stroke="#ffd65a" stroke-width="6" fill="none"/>
+<g stroke="#00000033" stroke-width="2"><circle cx="705" cy="401" r="13" fill="#e2384d"/><circle cx="752" cy="412" r="13" fill="#39a8e0"/><circle cx="800" cy="400" r="13" fill="#62c462"/><circle cx="872" cy="425" r="13" fill="#e2384d"/><circle cx="905" cy="520" r="15" fill="#b467d8"/></g>
+
+</g></g>
+<path d="M210 900 V950 Q260 1000 310 990 Q350 1050 420 1035 Q480 1085 560 1065 Q640 1110 720 1082 Q800 1118 880 1082 Q960 1110 1040 1065 Q1120 1085 1180 1035 Q1250 1050 1290 990 Q1340 1000 1390 950 V900Z" fill="#b81f31"/>
+<ellipse cx="800" cy="900" rx="590" ry="150" fill="#d6293b"/><ellipse cx="800" cy="897" rx="560" ry="134" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round"/>
+<g id="table"></g><g transform="translate(800 1012) scale(.85)">
+<g class="hop" stroke="#8f8574" stroke-width="5" stroke-linejoin="round">
+<path d="M-28 -235 Q-85 -245 -80 -300 Q-50 -262 -22 -262Z M28 -235 Q85 -245 80 -300 Q50 -262 22 -262Z" fill="#c9a66b"/>
+<path d="M-58 -178 Q-120 -200 -128 -160 Q-95 -138 -60 -152Z M58 -178 Q120 -200 128 -160 Q95 -138 60 -152Z" fill="#fffaf0"/>
+<path d="M-25 -268 H25 V-225 Q72 -205 72 -155 V-20 Q72 0 52 0 H-52 Q-72 0 -72 -20 V-155 Q-72 -205 -25 -225Z" fill="#fff"/>
+<rect class="cork" x="-20" y="-300" width="40" height="34" rx="7" fill="#d9a05b"/>
+<circle cx="-24" cy="-168" r="19" fill="#fff"/><circle cx="26" cy="-172" r="24" fill="#fff"/>
+<path d="M-26 -122 Q0 -100 30 -124" fill="none"/><path d="M4 -111 Q6 -88 18 -90 Q28 -94 22 -117Z" fill="#f08a94" stroke-width="3"/>
+<g stroke="none"><rect x="-30" y="-170" width="18" height="9" rx="4" fill="#2b231c"/><rect x="14" y="-170" width="18" height="9" rx="4" fill="#2b231c"/>
+<rect x="-69" y="-84" width="138" height="70" fill="#ffd65a"/><text id="m1" y="-54" font-size="32" font-weight="700" fill="#26324f"></text><text id="m2" y="-24" font-size="32" font-weight="700" fill="#26324f"></text></g></g>
+
+</g><g id="say1">
+<path d="M985 285 H1290 Q1320 285 1320 315 V415 Q1320 445 1290 445 H1010 L900 480 L960 420 Q955 410 955 400 V315 Q955 285 985 285Z" fill="#fff"/>
+<text id="b1" x="1137" y="342" font-size="33" font-weight="600" fill="#26324f"></text><text id="b2" x="1137" y="382" font-size="33" font-weight="600" fill="#26324f"></text><text id="b3" x="1137" y="423" font-size="27" fill="#7a86a3"></text>
+</g><g id="say2"><path d="M1375 360 H1555 Q1575 360 1575 380 V435 Q1575 455 1555 455 H1490 L1450 490 L1455 455 H1375 Q1355 455 1355 435 V380 Q1355 360 1375 360Z" fill="#fff"/>
+<text id="c1" x="1465" y="399" font-size="26" font-weight="600" fill="#26324f"></text><text id="c2" x="1465" y="434" font-size="26" font-weight="600" fill="#26324f"></text>
+
+</g><g id="title"><text class="t" id="h1" x="800" y="110" font-size="82" fill="#fff"></text>
+<text class="t" id="h2" x="800" y="215" font-size="92" fill="#ffd65a"></text>
+</g>
+<foreignObject x="60" y="1012" width="1480" height="130"><div xmlns="http://www.w3.org/1999/xhtml" id="foot"></div></foreignObject>
+<g id="button" role="button" tabindex="0"><g class="knob"><rect x="-270" y="-62" width="540" height="124" rx="62" fill="#d6293b" stroke="#fff" stroke-width="8"/><text id="label" y="17" font-size="48" font-weight="700" fill="#fff"></text></g></g>
+</svg>
+<button id="lang"></button>
+<script>const $ = id => document.getElementById(id);
+const T = {
+ de: {h1:'Frohes neues Jahr 2027,', h2:'liebe Familie Permann!', b1:'Im Jahr der Ziege wird', b2:'nicht gemeckert!', b3:'Määäh … na gut, kaum.', c1:'Hat jemand', c2:'meine Nase?',
+  play:'♫ Drück mich!', stop:'■ Genug gemeckert', other:'RU', m1:'Ziegen-', m2:'milch',
+  wish:'Wir wünschen euch Glück, Gesundheit und immer genug zu knabbern.<br><small>P. S. Um den Weihnachtsbaum müsst ihr euch nicht mehr kümmern.</small>',
+  song:['Mäh, mäh, mäh! Mäh, mäh, mäh!','Per|manns, seid ge|grüßt!','Eu|er Baum war wirk|lich gut,','Ku|geln ha|ben ihn ver|süßt. Mäh!',
+        'Mäh, mäh, mäh! Mäh, mäh, mäh!','Neu|es Jahr ist da!','Glück, Ge|sund|heit, Sekt und Spaß,','und die Zie|ge singt: Hur|ra!']},
+ ru: {h1:'С Новым 2027 годом,', h2:'семья Permann!', b1:'Мой год! Обещаю', b2:'больше не бекать!', b3:'Ме-е-е… это не считается.', c1:'Кто видел', c2:'мой нос?',
+  play:'♫ Нажми меня!', stop:'■ Хватит бекать', other:'DE', m1:'Козье', m2:'молоко',
+  wish:'Желаем счастья, здоровья и чтобы всегда было что пожевать!<br><small>P. S. Ёлку можно не выносить. Вопрос уже решается.</small>',
+  song:['Ме-|ме-|ме! Ме-|ме-|ме!','Но|вым го|дом вас!','Ёл|ку съе|ла не спе|ша,','трес|ка|ла за всех за вас. Ме!',
+        'Ме-|ме-|ме! Ме-|ме-|ме!','Год ко|зы при|шёл!','Счасть|я, сме|ха и вес|ны','и ка|пус|ты пол|ный стол!']}
+};
+T.ru.song[1] = 'С Но|вым го|дом вас!';
+let lang = location.hash == '#ru' ? 'ru' : 'de';
+
+// melody: note, beats; one note per syllable
+const hz = {C:261.6, D:293.7, E:329.6, F:349.2, G:392};
+const notes = ('E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 ' +
+               'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4')
+  .split(' ').map(n => [hz[n[0]], +n.slice(1)]);
+const chords = {C:[130.8,164.8,196], F:[174.6,220,261.6], D:[146.8,185,220], G:[196,246.9,293.7]};
+const beat = .31, start = 4;                       // 4 beats of bells first
+let at = start;
+const sung = notes.map(([f, n]) => { const s = {f, t: at * beat, len: n * beat}; at += n; return s; });
+const end = (at + 1) * beat;
+
+function goat(ctx, out, f, t, len, loud) {         // a bleating voice
+  const o = ctx.createOscillator(), tr = ctx.createOscillator(), depth = ctx.createGain(), shake = ctx.createGain(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .88, t); o.frequency.exponentialRampToValueAtTime(f, t + .06);
+  tr.frequency.value = 12; depth.gain.value = .35; shake.gain.value = .65; tr.connect(depth).connect(shake.gain);
+  for (const [b, q, v] of [[750,4,1],[1500,6,.8],[2700,7,.45]]) {
+    const p = ctx.createBiquadFilter(), w = ctx.createGain();
+    p.type = 'bandpass'; p.frequency.value = b; p.Q.value = q; w.gain.value = v;
+    o.connect(p).connect(w).connect(shake);
+  }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + .04);
+  g.gain.setValueAtTime(loud, t + len * .75); g.gain.linearRampToValueAtTime(0, t + len * .96);
+  shake.connect(g).connect(out);
+  for (const x of [o, tr]) { x.start(t); x.stop(t + len); }
+}
+function pluck(ctx, out, f, t, len, loud, type) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+}
+function song(ctx, t0) {
+  const out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination);
+  for (const s of sung) goat(ctx, out, s.f, t0 + s.t, s.len, .75);
+  goat(ctx, out, 300, t0 + end, 1.3, .8);          // the last word belongs to the goat
+  for (let i = 0; i < start + 64; i++)             // sleigh bells
+    for (const f of [3100, 4170, 5230]) pluck(ctx, out, f, t0 + i * beat, .12, i % 2 ? .022 : .04, 'sine');
+  [...'CCCCFCDGCCCCFCGC'].forEach((c, i) => {
+    for (let k = 0; k < 4; k++) {
+      const t = t0 + (start + i * 4 + k) * beat;
+      if (k % 2) for (const f of chords[c]) pluck(ctx, out, f * 2, t, .2, .05, 'triangle');
+      else pluck(ctx, out, chords[c][k ? 2 : 0] / (chords[c][0] > 150 ? 2 : 1), t, .3, .22, 'triangle');
+    }
+  });
+}
+
+// singing along on the screen
+let ctx = null, t0 = 0, shown = '';
+function lyrics() {                                // pairs of lines with numbered syllables
+  let n = 0;
+  return T[lang].song.map(l => l.split(' ').reduce((a, w) => {
+    // a Russian one-letter preposition has no syllable of its own
+    const text = a.pre + w;
+    if (w == 'С') return {...a, pre: 'С '};
+    return {html: a.html + text.split('|').map(s => `<span id="s${n++}">${s}</span>`).join('') + ' ', pre: ''};
+  }, {html: '', pre: ''}).html);
+}
+const firstOf = [0, 6, 11, 18, 26, 32, 37, 44];    // number of the first syllable of each line
+function frame() {
+  if (!ctx) return;
+  const t = ctx.currentTime - t0;
+  if (t > end + 1.6) return stop();
+  const i = sung.findLastIndex ? sung.findLastIndex(s => t >= s.t) : sung.filter(s => t >= s.t).length - 1;
+  const pair = Math.floor(firstOf.filter(x => x <= Math.max(i, 0)).length / 2 - .5) * 2;
+  if (shown !== pair) { const l = lyrics(); $('foot').innerHTML = l[pair] + '<br>' + l[pair + 1]; shown = pair; }
+  document.querySelectorAll('#foot span').forEach(s => s.className = +s.id.slice(1) <= i ? 'on' : '');
+  const open = (i >= 0 && t < sung[i].t + sung[i].len * .75) || (t > end && t < end + 1.1);
+  $('mouth').style.display = open ? '' : 'none';
+  requestAnimationFrame(frame);
+}
+function play() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  t0 = ctx.currentTime + .15; song(ctx, t0); shown = '';
+  document.body.classList.add('party'); $('label').textContent = T[lang].stop; frame();
+}
+function stop() {
+  if (ctx) ctx.close(); ctx = null;
+  document.body.classList.remove('party'); $('mouth').style.display = 'none'; texts();
+}
+function texts() {
+  for (const k of ['h1','h2','b1','b2','b3','c1','c2','m1','m2']) $(k).textContent = T[lang][k];
+  $('label').textContent = T[lang].play; $('foot').innerHTML = T[lang].wish; $('lang').textContent = T[lang].other;
+  document.documentElement.lang = lang; document.title = T[lang].h1 + ' ' + T[lang].h2;
+}
+$('button').onclick = () => ctx ? stop() : play();
+$('button').onkeydown = e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); $('button').onclick(); } };
+$('lang').onclick = () => { stop(); lang = lang == 'de' ? 'ru' : 'de'; history.replaceState(null, '', '#' + lang); texts(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) stop(); });
+
+// lying and standing screen
+function layout() {
+  const up = innerHeight > innerWidth, set = (id, a, b) => $(id).setAttribute('transform', up ? a : b);
+  $('card').setAttribute('viewBox', up ? '140 -290 1320 2010' : '0 0 1600 1400');
+  set('title', 'translate(0 -290)', '');
+  set('say1', 'translate(810 305) scale(1.5) translate(-900 -480)', 'translate(-20 -45)');
+  set('say2', 'translate(1285 590) scale(1.35) translate(-1450 -490)', 'translate(-100 100)');
+  set('button', 'translate(800 1600) scale(1.2)', 'translate(800 1320)');
+  const f = $('foot').parentNode;
+  for (const [k, v] of Object.entries(up ? {x:170, y:1140, width:1260, height:370} : {x:60, y:1120, width:1480, height:130})) f.setAttribute(k, v);
+  $('foot').style.fontSize = up ? '56px' : '38px';
+}
+addEventListener('resize', layout);
+
+// things that are drawn by loops
+let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+let s = '';
+for (const [x, y, R, c] of [[300,440,80,'#ff8fa3'],[540,345,60,'#8fe3ff'],[1480,130,85,'#ffe08a'],[110,110,70,'#a6f0b0']]) {
+  s += `<g class="fire" style="animation-delay:-${(r() * 1.5).toFixed(2)}s">`;
+  for (let i = 0; i < 14; i++) {
+    const a = i * Math.PI / 7, X = q => (x + Math.cos(a) * q).toFixed(), Y = q => (y + Math.sin(a) * q).toFixed();
+    s += `<path d="M${X(R*.3)} ${Y(R*.3)} L${X(R*.85)} ${Y(R*.85)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${X(R)}" cy="${Y(R)}" r="4" fill="${c}"/>`;
+  }
+  s += '</g>';
+}
+for (let i = 0; i < 150; i++) s += `<circle class="snow" style="animation-delay:-${(r() * 9).toFixed(1)}s" cx="${(r() * 2600 - 500).toFixed()}" cy="${(r() * 1200 - 400).toFixed()}" r="${(1.5 + r() * 3).toFixed(1)}" fill="#fff"/>`;
+$('far').innerHTML = s;
+let d = '';
+for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 17 : 40; d += (i ? 'L' : 'M') + (330 + Math.cos(a) * q) + ' ' + (318 + Math.sin(a) * q); }
+$('star').setAttribute('d', d + 'Z');
+$('balls').innerHTML = [[290,470,'#e2384d'],[355,505,'#39a8e0'],[240,620,'#ffb02e'],[200,790,'#39a8e0'],[300,810,'#b467d8'],[390,800,'#ffb02e']]
+  .map(([x, y, c], i) => `<g class="ball" style="animation-delay:-${i * .17}s"><circle cx="${x}" cy="${y}" r="19" fill="${c}"/><circle cx="${x-6}" cy="${y-7}" r="5" fill="#fff" opacity=".7"/></g>`).join('');
+let b = '<path d="M0 0 H150" stroke="#7a4a26" stroke-width="8" stroke-linecap="round"/>';
+for (let x = 15; x < 150; x += 11) b += `<path d="M${x} 0 l22 -${34 - x / 7} M${x} 0 l22 ${34 - x / 7}" stroke="#27904f" stroke-width="7" stroke-linecap="round"/>`;
+$('branch').innerHTML = b;
+// the family: x, y and size of the head, sweater, hair colour, kind, party hat
+const person = (x, y, r, wear, hair, kind, hat) => {
+  const at = (a, b) => `${x + a * r} ${y + b * r}`, dot = (a, b, q, c) => `<circle cx="${x + a * r}" cy="${y + b * r}" r="${q * r}" fill="${c}"/>`;
+  const back = {mum: `<path d="M${at(-1.1,1.3)} Q${at(-1.5,-1.35)} ${at(0,-1.25)} Q${at(1.5,-1.35)} ${at(1.1,1.3)}Z" fill="${hair}"/>`,
+    girl: dot(-1.25, .1, .42, hair) + dot(1.25, .1, .42, hair)}[kind] || '';
+  return `<g class="${kind == 'mum' || kind == 'dad' ? 'sway' : 'hop'}">${back}
+    <path d="M${at(-1.45,6)} V${y + 2 * r} Q${at(-1.4,1.15)} ${at(0,1.05)} Q${at(1.4,1.15)} ${at(1.45,2)} V${y + 6 * r}Z" fill="${wear}"/>
+    <path d="M${at(-1.4,2.1)} l${r*.35} ${r*.3} l${r*.35} -${r*.3} l${r*.35} ${r*.3} l${r*.35} -${r*.3} l${r*.35} ${r*.3} l${r*.35} -${r*.3} l${r*.35} ${r*.3} l${r*.35} -${r*.3}" fill="none" stroke="#fff" stroke-width="6"/>
+    ${dot(-.98, .1, .2, '#f3c3a0')}${dot(.98, .1, .2, '#f3c3a0')}${dot(0, 0, 1, '#ffd9bb')}
+    <path d="M${at(-1,-.1)} Q${at(-1,-1.15)} ${at(0,-1.12)} Q${at(1,-1.15)} ${at(1,-.1)} Q${at(.6,-.75)} ${at(-.1,-.6)} Q${at(-.7,-.55)} ${at(-1,-.1)}Z" fill="${hair}"/>
+    <path d="M${at(-.5,-.98)} L${at(0,-2.1)} L${at(.5,-.98)}Z" fill="${hat}"/>${dot(0, -2.1, .17, '#fff')}
+    ${dot(-.36, -.08, .11, '#26324f')}${dot(.36, -.08, .11, '#26324f')}${dot(-.62, .32, .18, '#ffb3a3')}${dot(.62, .32, .18, '#ffb3a3')}
+    <path d="M${at(-.36,.5)} Q${at(0,1)} ${at(.36,.5)}Z" fill="#a8323e"/>
+    <path d="M${at(-.48,.5)} Q${at(-.3,.2)} ${at(0,.36)} Q${at(.3,.2)} ${at(.48,.5)} Q${at(.2,.6)} ${at(0,.5)} Q${at(-.2,.6)} ${at(-.48,.5)}Z" fill="#fff" stroke="#c9b9a5" stroke-width="2"/></g>`;
+};
+$('people').innerHTML = person(428, 665, 54, '#e58a1f', '#b5652b', 'girl', '#39a8e0') + person(1172, 665, 54, '#2f8f6b', '#e0b04c', 'boy', '#e2384d')
+  + person(575, 575, 64, '#2f6fb5', '#5a3a22', 'dad', '#ffb02e') + person(1025, 575, 64, '#8d4fb0', '#8a4b2a', 'mum', '#62c462');
+$('table').innerHTML = [[310,925],[440,905],[590,890],[1010,890],[1160,905],[1290,925]].map(([x, y]) => `<g class="glass ${x > 800 ? 'back' : ''}"><use href="#cup" x="${x}" y="${y}"/></g>`).join('')
+  + [[560,985],[1040,985]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="88" ry="24" fill="#fff"/>` + [[-36,-14],[36,-14],[0,-34]].map(([a, b]) => `<ellipse cx="${x+a}" cy="${y+b}" rx="35" ry="23" fill="#c9782f"/><path d="M${x+a-29} ${y+b-9} Q${x+a} ${y+b-34} ${x+a+29} ${y+b-9} Q${x+a} ${y+b+2} ${x+a-29} ${y+b-9}Z" fill="#fff6e6"/>`).join('')).join('');
+layout(); texts();
+</script></body></html>
