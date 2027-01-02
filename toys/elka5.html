@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#c3c6ca">
+<title>Раскрась ёлку</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 10vmin; font-size: 10dvmin; }              /* 1rem = десятая часть видимой высоты */
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #c3c6ca; }
+  body { display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
+
+  #tree { width: min(5.2rem, 33vw); height: 100%; padding: 0.5rem 0.3rem; color: #90949a; transition: color .12s; }
+  #tree svg { display: block; width: 100%; height: 100%; }
+  #tree.hop svg { animation: hop .45s; }
+  #tree.dance svg { animation: hop .6s infinite; }            /* пока звучит песня */
+  @keyframes hop { 40% { transform: scale(1.05); } }
+
+  #tree path { stroke-linejoin: round; stroke-linecap: round; }
+  #tree .snow { fill: none; stroke: #fff; stroke-width: 8; }
+  #tree .toy { stroke: #fff; stroke-width: 4; }
+  #tree .trunk { fill: #7d5534; }
+  #tree .thin { fill: none; stroke: #fff; stroke-width: 3; }
+  #tree .new { animation: pop .5s; }
+  @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.7); } }
+  #tree .spark { fill: #fff; animation: spark 1.6s infinite; }
+  #tree .star { transform-origin: 180px 48px; animation: star 1.6s infinite; }
+  @keyframes spark { 50% { opacity: .2; } }
+  @keyframes star { 50% { transform: scale(1.12) rotate(6deg); } }
+
+  /* пока ёлка не раскрашена, всё серое */
+  #tree:not(.lit) .toy, #tree:not(.lit) .trunk { fill: #7d8187; }
+  #tree:not(.lit) .toy, #tree:not(.lit) .snow { stroke: #adb1b6; }
+  #tree:not(.lit) .star { animation: none; }
+
+  /* ряд из семи нот, под ним три больших аккорда с чёрным ободком и чёрным шариком внутри; ряды занимают всю свободную ширину:
+     --w = ширина для красок, --d = место для одной ноты, --c = размер аккорда */
+  #paints { --w: calc(100vw - min(5.2rem, 33vw) - 0.2rem); --d: min(var(--w) / 7, 3rem); --c: min(var(--w) / 3 - 0.25rem, 7.6rem - var(--d));
+            flex: 1; display: grid; place-content: center; place-items: center;
+            grid-template-columns: repeat(21, calc(var(--d) / 3)); row-gap: 0.36rem; }
+  #paints button { position: relative; grid-column-end: span 3; width: calc(var(--d) - 0.08rem); height: calc(var(--d) - 0.08rem);
+                   padding: 0; border: 0.1rem solid #fff; border-radius: 50%;
+                   box-shadow: 0 0.08rem 0.16rem rgba(0,0,0,.3); transition: transform .2s; }
+  #paints button.chord { grid-column-end: span 7; width: var(--c); height: var(--c); border: 0.16rem solid #1c1c1c; }
+  #paints button.chord::before { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: #1c1c1c; }
+  #paints button.song { grid-column: 1 / -1; width: calc(100% - 0.1rem); height: 1.2rem; border-color: #1c1c1c; border-radius: 0.4rem; background: #fff; }
+  .song svg { height: 100%; vertical-align: top; }
+  #paints button::after { content: ''; position: absolute; inset: -0.3rem -0.15rem; }   /* промежутки тоже нажимаются */
+  #paints button.on { transform: scale(1.06); }
+
+  /* планшет стоит: ёлка сверху, краски под ней */
+  @media (orientation: portrait) {
+    body { flex-direction: column; }
+    #tree { flex: 1; width: 100%; min-height: 0; }
+    #paints { --w: 9.8rem; --c: 3rem; flex: none; padding-bottom: 0.5rem; }
+  }
+  #paints button:focus { outline: none; }
+  #paints button:focus-visible { outline: 0.1rem solid #333; }
+
+  @media (prefers-reduced-motion: reduce) { #tree, #tree.hop svg, #tree.dance svg, #tree .spark, #tree .new, #tree .star, #paints button { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<div id="tree"></div>
+<div id="paints"></div>
+
+<script>
+// краски: название, цвет, звук, цвет звезды (не такой, как у ёлки)
+// звуки: первый ряд = октава (до, ре, ми, фа, соль, ля, си), второй ряд = аккорды до, фа и соль мажор
+var paints = [['Зелёная',    '#1fa34a', [262], '#ffd21f'],
+              ['Синяя',      '#1f6fe5', [294], '#ffd21f'],
+              ['Жёлтая',     '#ffd21f', [330], '#e0262b'],
+              ['Красная',    '#e0262b', [349], '#ffd21f'],
+              ['Фиолетовая', '#8a3fc7', [392], '#ffd21f'],
+              ['Оранжевая',  '#ff8a1c', [440], '#1f6fe5'],
+              ['Голубая',    '#45c4f2', [494], '#ffd21f'],
+              ['Розовая',    '#ff7ab8', [262, 330, 392], '#ffd21f'],
+              ['Салатовая',  '#a5dc35', [349, 440, 523], '#e0262b'],
+              ['Коричневая', '#8b5a33', [392, 494, 587], '#ffd21f']];
+// колокольчик: четыре тона вместе [во сколько раз выше, громкость, сколько секунд звучит]
+var tones = [[1, .3, 1.6], [2, .15, 1], [3, .08, .6], [4, .05, .4]];
+var audio;
+
+
+function startAudio() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); }
+
+// одна нота или аккорд: все ноты вместе, каждая немного тише
+function ring(notes) {
+  startAudio();
+  notes.forEach(function (pitch) { ringNote(pitch, 1 / Math.sqrt(notes.length), 0); });
+}
+// одна нота: высота, громкость, через сколько секунд она звучит
+function ringNote(pitch, loud, wait) {
+  var now = audio.currentTime + wait;
+  return tones.map(function (t) {
+    var tone = audio.createOscillator(), volume = audio.createGain();
+    tone.frequency.value = pitch * t[0];
+    volume.gain.setValueAtTime(0, now);
+    volume.gain.linearRampToValueAtTime(t[1] * loud, now + .005);
+    volume.gain.exponentialRampToValueAtTime(.0001, now + t[2]);
+    tone.connect(volume);
+    volume.connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + t[2]);
+    return tone;
+  });
+}
+
+// песня Jingle Bells: [нота, сколько долей звучит], доля = 0.32 секунды; в начале каждого такта (4 доли) тихий аккорд
+var C = 523, D = 587, E = 659, F = 698, G = 784, beat = .32;
+var melody = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, .5], [E, 4],
+              [F, 1], [F, 1], [F, 1.5], [F, .5], [F, 1], [E, 1], [E, 1], [E, 1], [G, 1], [G, 1], [F, 1], [D, 1], [C, 4]];
+var bars = [7, 7, 7, 7, 8, 7, 9, 7];       // номера аккордов в списке красок
+var song = [], songEnd;
+
+function playSong() {
+  startAudio();
+  song.forEach(function (tone) { tone.stop(); });   // нажали ещё раз: песня начинается сначала
+  song = [];
+  var time = 0;
+  function add(pitch, loud, wait) { song = song.concat(ringNote(pitch, loud, wait)); }
+  melody.forEach(function (m) { add(m[0], .6, time); time += m[1] * beat; });
+  bars.forEach(function (b, i) { paints[b][2].forEach(function (pitch) { add(pitch, .15, i * 4 * beat); }); });
+  clearTimeout(songEnd);
+  tree.classList.add('dance');
+  songEnd = setTimeout(function () { tree.classList.remove('dance'); }, time * 1000);
+}
+
+// браузер разрешает звук, только когда палец поднят
+function allowSound() { if (audio && audio.state !== 'running') audio.resume(); }
+document.addEventListener('pointerup', allowSound);
+document.addEventListener('click', allowSound);
+// ветки снизу вверх: верх, низ, половина ширины, сколько волн по краю, насколько темнее
+var branches = [[360, 625, 166, 7, .15], [240, 480, 136, 5, .1], [130, 335, 104, 5, .05], [50, 195, 70, 3, 0]];
+
+// игрушки: места на ёлке [высота, расстояния от середины]
+var rows = [[118, 0], [160, -22, 22], [240, -27, 27], [292, -50, 0, 50], [376, -50, 0, 50], [413, -72, -24, 24, 72],
+            [450, -96, -48, 0, 48, 96], [524, -78, -26, 26, 78], [592, -120, -72, -24, 24, 72, 120]];
+var places = [];
+rows.forEach(function (r) { r.slice(1).forEach(function (x) { places.push([180 + x, r[0]]); }); });
+
+// виды игрушек: шар, звезда, сердце, колокольчик, подарок, конфета, капля, ромб
+var toys = ['<circle class="toy" r="15"/>',
+            '<path class="toy" d="M0 -17 L5 -6 L17 -5 L8 3 L11 15 L0 8 L-11 15 L-8 3 L-17 -5 L-5 -6 Z"/>',
+            '<path class="toy" d="M0 15 C-22 0 -16 -15 -7 -14 C-2 -14 0 -9 0 -7 C0 -9 2 -14 7 -14 C16 -15 22 0 0 15 Z"/>',
+            '<circle class="toy" cy="12" r="5"/><path class="toy" d="M-15 10 C-9 5 -11 -15 0 -15 C11 -15 9 5 15 10 Z"/>',
+            '<rect class="toy" x="-14" y="-14" width="28" height="28" rx="3"/><path class="thin" d="M0 -13 V13 M-13 0 H13"/>',
+            '<path class="toy" d="M-6 0 L-18 -9 V9 Z M6 0 L18 -9 V9 Z"/><circle class="toy" r="10"/>',
+            '<path class="toy" d="M0 -17 C10 -4 13 2 11 8 A12 12 0 0 1 -11 8 C-13 2 -10 -4 0 -17 Z"/>',
+            '<path class="toy" d="M0 -17 L14 0 L0 17 L-14 0 Z"/>'];
+var count = 0;   // сколько игрушек уже висит
+var tree = document.getElementById('tree');
+var box = document.getElementById('paints');
+
+function drawBranch(b) {
+  var wave = b[2] * 2 / b[3];
+  var edge = new Array(b[3] + 1).join(' q' + -wave / 2 + ' 34 ' + -wave + ' 0');
+  var corner = (180 + b[2]) + ' ' + b[1];
+  var shape = '<path d="M180 ' + b[0] + ' L' + corner + edge + ' Z" ';
+  return shape + 'fill="currentColor"/>' +
+         shape + 'fill="#000" opacity="' + b[4] + '"/>' +
+         shape + 'fill="url(#light)"/>' +
+         '<path class="snow" d="M' + corner + edge + '"/>';
+}
+
+// новая игрушка; когда все места заняты, ёлка снова пустая
+function hangToy(paint) {
+  var hanging = tree.querySelector('.toys');
+  if (count === places.length) { count = 0; hanging.innerHTML = ''; }
+  var others = paints.filter(function (p) { return p !== paint; });   // любой цвет, кроме цвета ёлки
+  var color = others[Math.floor(Math.random() * others.length)][1];
+  var place = places[count * 7 % places.length];         // места вразброс, а не подряд
+  hanging.insertAdjacentHTML('beforeend', '<g transform="translate(' + place + ')"><g class="new" fill="' + color + '">' +
+    toys[count % toys.length] + '<circle class="spark" cx="-5" cy="-5" r="3.5" style="animation-delay:' + count % 7 * .23 + 's"/></g></g>');
+  count++;
+}
+tree.innerHTML = '<svg viewBox="0 0 360 700" role="img" aria-label="Ёлка">' +
+  '<linearGradient id="light"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>' +
+  '<stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>' +
+  '<rect class="trunk" x="152" y="620" width="56" height="74" rx="8"/>' +
+  branches.map(drawBranch).join('') + '<g class="toys"></g>' +
+  '<path class="toy star" d="M180 8 L191 35 L220 37 L198 56 L205 84 L180 69 L155 84 L162 56 L140 37 L169 35 Z"/></svg>';
+paints.forEach(function (p) {
+  var button = document.createElement('button');
+  button.setAttribute('aria-label', p[0] + ' краска');
+  button.style.background = p[1];
+  if (p[2].length > 1) button.classList.add('chord');
+
+  function paint() {
+    var old = box.querySelector('.on');
+    if (old) old.classList.remove('on');
+    button.classList.add('on');
+    tree.style.color = p[1];
+    tree.querySelector('.star').style.fill = p[3];
+    hangToy(p);
+    tree.classList.add('lit');
+    tree.classList.remove('hop');
+    void tree.offsetWidth;                              // начать прыжок заново
+    tree.classList.add('hop');
+    try { ring(p[2]); } catch (e) {}                    // без звука игрушка тоже работает
+  }
+  button.addEventListener('pointerdown', paint);        // палец: сразу при касании
+  button.addEventListener('click', function (e) { if (!e.detail) paint(); });   // клавиатура
+  box.appendChild(button);
+});
+
+// длинная клавиша с тремя бубенцами: песня
+var key = document.createElement('button');
+key.className = 'song';
+key.setAttribute('aria-label', 'Песня Jingle Bells');
+key.innerHTML = '<svg viewBox="0 0 150 40">' + ['#e0262b', '#ffd21f', '#1fa34a'].map(function (color, i) {
+  return '<g fill="' + color + '" transform="translate(' + (25 + i * 50) + ' 20)">' + toys[3] + '</g>';
+}).join('') + '</svg>';
+key.addEventListener('pointerdown', playSong);
+key.addEventListener('click', function (e) { if (!e.detail) playSong(); });
+box.appendChild(key);
+
+// касание: на весь экран
+document.addEventListener('click', function (e) {
+  if (e.pointerType === 'touch' && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+});
+// долгое нажатие не открывает меню браузера
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>
