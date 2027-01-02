@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate">
+<title>Big Eduardo</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 10vmin; font-size: 10dvmin; }              /* 1rem = десятая часть короткой стороны экрана */
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
+  button:focus, div:focus { outline: none; }
+  button:focus-visible { outline: 0.08rem solid #333; }
+
+  /* кружок, на который нажимают, и невидимая область вокруг него */
+  .spot { cursor: pointer; outline: none; }
+  .dot { stroke: #fff; stroke-width: 9; transform-box: fill-box; transform-origin: center; animation: beat 1.3s infinite; }
+  .dot:not([fill]) { fill: #e0262b; }
+  .spot:focus-visible .dot, .part:focus-visible { stroke: #333; }
+  .wide { fill: transparent; }
+  .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes beat { 50% { transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  .line { fill: none; stroke: #2b2320; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .open { display: none; }
+  .talk .open { display: block; }
+  .talk .shut { display: none; }
+
+  body { background: #d9effb; }
+  #stage { flex: 1; min-width: 0; min-height: 0; }
+  #stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .turn, .smoke { transform-box: fill-box; transform-origin: center; }
+  .smoke { opacity: 0; }
+  .go .truck { animation: drive 4.6s; }                         /* уезжает вправо, приезжает слева */
+  .go .turn { animation: turn .7s linear infinite; }
+  .go .smoke { animation: smoke .9s infinite; }
+  .go .smoke + .smoke { animation-delay: .3s; }
+  .go .smoke + .smoke + .smoke { animation-delay: .6s; }
+  .go .dot { display: none; }
+  .guest { transform-box: fill-box; transform-origin: bottom; animation: jump .5s; }
+  .guest.talk { animation: talk .28s infinite; }
+  .go .guest { animation: shake .36s infinite; }
+  .arm { display: none; transform-origin: 578px 188px; animation: wave .5s infinite; }     /* водитель машет */
+  .hello .arm, .go .arm { display: block; }
+  @keyframes wave { 50% { transform: rotate(34deg); } }
+  @keyframes drive { 0% { transform: none; animation-timing-function: ease-in; } 48% { transform: translateX(1400px); }
+                     48.01% { transform: translateX(-1400px); animation-timing-function: ease-out; } 100% { transform: none; } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes smoke { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: translate(-70px, -50px) scale(1.5); } }
+  @keyframes jump { 0% { transform: translateY(-260px); } 60% { transform: scale(1.06, .9); } }
+  @keyframes talk { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+  @keyframes shake { 50% { transform: translateY(-9px); } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<script>
+// ---------- рисунки: поле 400 x 460, середина 200 ----------
+function oval(x, y, rx, ry, color) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>'; }
+function shape(d, color) { return '<path d="' + d + '" fill="' + color + '"/>'; }
+function line(d, color, width) { return '<path class="line" d="' + d + '" style="stroke:' + color + ';stroke-width:' + width + '"/>'; }
+function pair(part) { return part + '<g transform="matrix(-1 0 0 1 400 0)">' + part + '</g>'; }   // слева и справа одинаково
+
+function eyes(x, y, color) { return pair((color ? oval(x, y, 18, 18, color) : '') + oval(x, y, 12, 13, '#231b18')) + oval(x + 4, y - 5, 4, 4, '#fff') + oval(404 - x, y - 5, 4, 4, '#fff'); }
+function mouth(y) {
+  return '<path class="line shut" d="M200 ' + (y - 14) + ' V' + y + ' M176 ' + y + ' Q188 ' + (y + 14) + ' 200 ' + y + ' Q212 ' + (y + 14) + ' 224 ' + y + '"/>' +
+         '<g class="open"><g class="mouth">' + oval(200, y + 12, 24, 22, '#5c1a1a') + oval(200, y + 23, 14, 10, '#f07a86') + '</g></g>';
+}
+function whiskers(y) { return pair(line('M150 ' + y + ' L92 ' + (y - 10) + ' M150 ' + (y + 12) + ' L94 ' + (y + 18), '#fff', 4)); }
+// сидячее тело: лапы, туловище, светлый живот
+function body(color, belly, paw) {
+  return oval(200, 340, 108, 108, color) + oval(200, 350, 76, 84, belly) +
+         pair(oval(122, 432, 46, 24, paw || color) + '<g transform="rotate(28 108 300)">' + oval(108, 305, 25, 54, color) + '</g>');
+}
+
+var bird = pair(line('M165 400 V440 M165 440 L140 448 M165 440 L165 452 M165 440 L188 448', '#f08a1c', 9)) +
+  shape('M200 110 C170 80 180 50 158 32 C196 36 204 60 206 78 C214 56 232 48 250 54 C226 70 226 92 200 110 Z', '#1d78c9') +
+  oval(200, 255, 140, 160, '#3fa2e8') + oval(200, 320, 96, 92, '#fff3c9') +
+  pair(shape('M76 215 C20 250 18 330 52 372 C90 350 106 300 102 250 Z', '#1d78c9')) +
+  pair(oval(140, 178, 30, 30, '#fff')) + eyes(144, 178) + pair(oval(98, 222, 18, 12, '#ff9fb0')) +
+  '<path class="shut" d="M164 208 Q200 182 236 208 Q216 246 200 250 Q184 246 164 208 Z" fill="#ffa51f"/>' +
+  '<g class="open">' + shape('M170 222 H230 L200 262 Z', '#5c1a1a') + shape('M160 210 Q200 170 240 210 L200 226 Z', '#ffa51f') + shape('M172 234 Q200 262 228 234 L200 276 Z', '#f08a1c') + '</g>';
+
+var bear = pair(oval(112, 72, 40, 40, '#7b4b2a') + oval(112, 74, 22, 22, '#d3a273')) + body('#7b4b2a', '#b98352') +
+  oval(200, 150, 116, 104, '#7b4b2a') + oval(200, 192, 58, 46, '#e6c69f') + eyes(150, 135) + oval(200, 168, 21, 14, '#231b18') + mouth(198);
+
+var mouse = line('M285 410 C370 430 400 360 350 330 C320 312 320 280 352 268', '#f2a3ae', 11) +
+  pair(oval(92, 84, 68, 68, '#9aa4b5') + oval(92, 86, 46, 46, '#f6bcc5')) + body('#9aa4b5', '#e4e8ee', '#f2a3ae') +
+  shape('M200 70 C270 70 300 130 290 170 C278 222 232 246 200 246 C168 246 122 222 110 170 C100 130 130 70 200 70 Z', '#9aa4b5') +
+  eyes(155, 145) + whiskers(188) + oval(200, 184, 17, 13, '#ee7f92') + mouth(210) +
+  '<rect class="shut" x="191" y="212" width="18" height="17" rx="3" fill="#fff" stroke="#2b2320" stroke-width="2"/>';
+
+var fox = shape('M270 420 C380 440 410 330 352 236 C330 290 290 300 270 350 Z', '#f07d22') + shape('M352 236 C382 284 384 318 374 344 C350 340 330 318 322 288 C336 274 346 256 352 236 Z', '#fff') +
+  body('#f07d22', '#fff', '#3a2a25') +
+  pair(shape('M92 130 L96 14 L184 78 Z', '#f07d22') + shape('M95 46 L96 14 L124 34 Z', '#3a2a25') + shape('M110 104 L112 52 L152 82 Z', '#ffd9b8')) +
+  shape('M200 62 C268 62 316 110 322 168 C290 190 236 246 200 246 C164 246 110 190 78 168 C84 110 132 62 200 62 Z', '#f07d22') +
+  pair(shape('M78 168 C112 148 152 160 200 206 V246 C164 246 110 190 78 168 Z', '#fff')) +
+  eyes(148, 136) + oval(200, 192, 20, 14, '#231b18') + mouth(216);
+
+var elephant = pair(oval(82, 150, 76, 92, '#86a2c0') + oval(86, 152, 52, 68, '#f2bcc8')) + body('#86a2c0', '#b4c8dc') +
+  pair(line('M100 440 h1 M122 444 h1 M144 440 h1', '#fff', 11)) + oval(200, 140, 104, 100, '#86a2c0') + eyes(146, 128) +
+  '<g class="open"><g class="mouth">' + oval(160, 226, 22, 22, '#5c1a1a') + oval(160, 236, 13, 9, '#f07a86') + '</g></g>' +
+  pair(shape('M148 186 C142 212 128 222 112 222 C128 232 158 224 168 192 Z', '#fff')) +
+  line('M200 160 C200 250 232 274 280 252 C306 240 308 216 300 200', '#6b88a8', 54) + line('M200 160 C200 250 232 274 280 252 C306 240 308 216 300 200', '#86a2c0', 46) +
+  oval(200, 142, 30, 34, '#86a2c0') + line('M182 182 H218 M184 206 H220 M196 232 L226 218', '#6b88a8', 5) + oval(299, 190, 15, 7, '#6b88a8');
+
+var monkey = line('M280 410 C390 420 396 300 346 290 C306 284 300 330 334 336', '#a8683a', 20) +
+  pair(oval(82, 150, 40, 42, '#a8683a') + oval(84, 152, 24, 26, '#f6d3a8')) + body('#a8683a', '#f6d3a8', '#f6d3a8') +
+  oval(200, 145, 112, 104, '#a8683a') + shape('M200 42 C184 30 184 14 200 4 C198 18 212 14 222 8 C222 24 216 36 200 42 Z', '#a8683a') +
+  pair(oval(160, 130, 46, 50, '#f6d3a8')) + oval(200, 190, 80, 54, '#f6d3a8') + eyes(160, 132) + pair(oval(192, 172, 4, 6, '#7b4b2a')) + mouth(200);
+
+var cat = line('M280 420 C370 430 380 350 350 300 C336 272 352 250 372 250', '#4d5566', 26) + body('#4d5566', '#fff', '#fff') +
+  pair(shape('M92 140 L90 20 L178 70 Z', '#4d5566') + shape('M108 104 L106 54 L146 78 Z', '#f6bcc5')) + oval(200, 150, 114, 98, '#4d5566') +
+  pair(oval(172, 200, 38, 32, '#fff')) + line('M200 62 V96 M172 68 L178 98 M228 68 L222 98', '#2f3542', 9) +
+  eyes(148, 142, '#9fe05a') + whiskers(194) + shape('M182 172 H218 L200 190 Z', '#ee7f92') + mouth(204);
+
+var dog = line('M285 400 C340 390 360 350 352 310', '#e8bf86', 26) + body('#e8bf86', '#fff6e6') + oval(200, 145, 106, 104, '#e8bf86') + oval(250, 132, 38, 44, '#8b5a33') +
+  pair(shape('M128 52 C72 40 40 110 52 190 C58 226 96 226 104 190 C110 150 112 100 128 52 Z', '#8b5a33')) +
+  oval(200, 196, 62, 48, '#fff6e6') + eyes(150, 134) + oval(200, 172, 24, 17, '#231b18') + mouth(204) +
+  '<path class="shut" d="M188 212 H212 V230 Q200 246 188 230 Z" fill="#f07a86"/>' ;
+
+// ---------- голоса ----------
+// часть голоса: [начало, сколько секунд, высота звука по ходу, окраска (полосы частот по ходу), дрожание, сколько шума]
+// без окраски звучит чистый тон, как свист
+function repeat(times, step, part) {
+  return times.map(function (wait, i) { return [wait].concat(part.slice(0, 1), [part[1].map(function (f) { return f * (1 + i * step); })], part.slice(2)); });
+}
+var animals = [
+  ['Птичка',    bird,     '#d9f0c4', .4,  repeat([0, .16, .32, .75, .91, 1.07], .03, [.12, [3000, 4300, 3400]]).concat([[1.25, .45, [3600, 4200, 3600, 4200, 3600, 4200, 3300]]])],
+  ['Мишка',     bear,     '#ffe3b0', 1.25,   [[0, 1.5, [80, 115, 105, 90, 65], [[380, 620, 560, 380], [900, 1250, 1100, 800]], 27, .5]]],
+  ['Мышка',     mouse,    '#fff0a8', .4,  repeat([0, .2, .5, .7], .06, [.13, [2300, 3300, 2700]])],
+  ['Лисичка',   fox,      '#cfeadb', 1,   repeat([0, .3, .6], .05, [.2, [520, 980, 620], [[900, 1700, 1000], [2500, 3000, 2500]], 60, .25])],
+  ['Слон',      elephant, '#fbd5dc', 1,   [[0, .3, [300, 430], [[700, 1000], [1700, 2000]], 45, .1], [.28, 1.2, [430, 720, 760, 740, 690, 420], [[1000, 1500, 1500, 900], [2300, 2900, 2900, 2000]], 38, .15]]],
+  ['Обезьянка', monkey,   '#cdeaf7', .7,   repeat([0, .28, .56], .12, [.2, [330, 470, 380], [[420, 560, 450], [900, 1000, 900]], 0, .1]).concat(
+                                          repeat([.9, 1.1, 1.3, 1.5], .06, [.15, [620, 1000, 720], [[900, 1300, 1000], [1900, 2300, 2000]], 0, .15]))],
+  ['Кошка',     cat,      '#ffd9b8', .7,   [[0, .95, [480, 640, 690, 650, 560, 430], [[420, 950, 1150, 950, 500], [2300, 1900, 1600, 1300, 900]], 0, .04]]],
+  ['Собачка',   dog,      '#d9dcfa', 1,   repeat([0, .38, 1], .04, [.2, [210, 330, 150], [[450, 850, 420], [1100, 1500, 1000]], 0, .4])]
+];   // название, рисунок, фон, громкость, голос
+
+var audio, noise, playing, quiet;
+
+function startAudio() {
+  if (audio) return;
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  noise = makeNoise(audio);
+}
+function makeNoise(audio) {
+  var buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate), data = buffer.getChannelData(0);
+  for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+// значение плавно идёт от числа к числу
+function glide(param, values, start, length) {
+  param.setValueAtTime(values[0], start);
+  values.slice(1).forEach(function (v, i) { param.linearRampToValueAtTime(v, start + length * (i + 1) / (values.length - 1)); });
+}
+function volume(audio, value, target) { var v = audio.createGain(); v.gain.value = value; v.connect(target); return v; }
+
+function speak(audio, noise, part, target) {
+  var start = audio.currentTime + part[0], length = part[1], end = start + length, bands = part[3] || [];
+  function run(source, goal) { source.connect(goal); source.start(start); source.stop(end); }
+
+  var shape = volume(audio, 0, target);                                     // начало и конец без щелчка
+  shape.gain.setValueAtTime(0, start);
+  shape.gain.linearRampToValueAtTime(1, start + Math.min(.05, length / 4));
+  shape.gain.setValueAtTime(1, start + length * .6);
+  shape.gain.linearRampToValueAtTime(0, end);
+  if (part[4]) {                                                            // дрожание: рычание, хрип
+    var shake = audio.createOscillator();
+    shape = volume(audio, .6, shape);
+    shake.frequency.value = part[4];
+    run(shake, volume(audio, .4, shape.gain));
+  }
+
+  var tone = audio.createOscillator(), input = bands.length ? audio.createGain() : volume(audio, .5, shape);
+  tone.type = bands.length ? 'sawtooth' : 'sine';
+  glide(tone.frequency, part[2], start, length);
+  run(tone, input);
+  if (part[5]) {
+    var hiss = audio.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    run(hiss, volume(audio, part[5], input));
+  }
+  bands.forEach(function (band, i) {
+    var filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 3;
+    glide(filter.frequency, band, start, length);
+    input.connect(filter);
+    filter.connect(volume(audio, i ? .6 : 1, shape));
+  });
+}
+
+// проиграть звук: все его части сразу ставятся в очередь
+function play(parts, loud) {
+  try {                                                   // без звука игрушка тоже работает
+    startAudio();
+    var all = volume(audio, loud, audio.destination);
+    parts.forEach(function (part) { speak(audio, noise, part, all); });
+    return all;
+  } catch (e) {}
+}
+
+// ---------- грузовик: поле 700 x 480, земля на высоте 408 ----------
+function block(x, y, w, h, r, color) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>'; }
+function wheel(x) {
+  return '<g class="turn">' + oval(x, 360, 48, 48, '#2b2d33') + oval(x, 360, 28, 28, '#d5dae0') + line('M' + (x - 22) + ' 360 H' + (x + 22) + ' M' + x + ' 338 V382', '#2b2d33', 6) + '</g>';
+}
+function dot(x, y, color) { return '<circle class="dot" cx="' + x + '" cy="' + y + '" r="44" fill="' + color + '"/>'; }
+// место, на которое нажимают: намного больше кружка
+function zone(name, x, y, w, h, label) { return '<rect class="spot wide" id="' + name + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" role="button" tabindex="0" aria-label="' + label + '"/>'; }
+
+var puff = '<ellipse class="smoke" cx="14" cy="338" rx="24" ry="22" fill="#fff"/>';
+var road = '<rect x="-3000" y="400" width="7000" height="3000" fill="#a9afb6"/><path d="M-3000 452 H4000" stroke="#fff" stroke-width="9" stroke-dasharray="70 50"/>';
+// за рулём мишка
+var driver = '<g transform="translate(481 90) scale(.33)">' + animals[1][1] + '</g>';
+var cab = shape('M472 345 V112 Q472 92 492 92 H590 Q610 92 620 112 L654 196 Q672 206 672 232 V345 Z', '#ffc81f') + shape('M492 196 V112 H592 L628 196 Z', '#eaf6ff');
+var seats = [102, 245, 388];
+document.getElementById('stage').innerHTML = '<svg viewBox="-10 0 700 480">' + road + '<g class="truck"><g>' + puff + puff + puff + '</g><g id="guests"></g>' +
+  cab + '<clipPath id="window"><path d="M492 196 V80 H592 L628 196 Z"/></clipPath><g clip-path="url(#window)">' + driver + '</g>' +
+  '<g class="arm">' + line('M578 188 L604 112', '#7b4b2a', 25) + oval(607, 99, 23, 24, '#7b4b2a') + oval(608, 101, 12, 12, '#d3a273') + '</g>' +
+  block(26, 328, 646, 24, 8, '#4a4f58') + block(24, 214, 438, 122, 12, '#1f6fe5') +
+  '<text x="243" y="297" text-anchor="middle" textLength="396" lengthAdjust="spacingAndGlyphs" font-family="Arial, sans-serif" font-weight="900" font-size="64" fill="#fff">BIG EDUARDO</text>' +
+  oval(660, 292, 11, 17, '#fff') + wheel(112) + wheel(222) + wheel(585) + '<g id="red">' + dot(0, 148, '#e0262b') + '</g>' + dot(560, 254, '#1fa34a') +
+  seats.map(function (x, i) { return zone('seat' + i, x - 71, 20, 142, 310, 'Место ' + (i + 1)); }).join('') + zone('drive', 466, 60, 220, 360, 'Гудок') + '</g></svg>';
+
+// ---------- звуки ----------
+function chord(wait, length) { return [147, 185, 220].map(function (f) { return [wait, length, [f * .96, f, f], [[520], [1250]], 0, .04]; }); }
+var horn = chord(0, .35).concat(chord(.5, .95));
+var trip = horn.concat([
+  [1.3, 1.5, [55, 85, 70, 120], [[300, 600], [900, 1500]], 23, .3],
+  [2.7, 1.7, [120, 95, 75, 50], [[600, 300], [1500, 900]], 23, .3],
+  [4.35, .35, [0], [[3000, 2200], [6000, 4500]], 0, .6]]);      // гудок, мотор туда и обратно, тормоз
+
+// ---------- игра ----------
+var stage = document.getElementById('stage'), box = document.getElementById('guests'), red = document.getElementById('red'), riders = [], queue = [], last = 0;
+
+function silence() {
+  clearTimeout(quiet);
+  if (playing) playing.disconnect();
+  playing = null;
+  var old = box.querySelector('.talk');
+  if (old) old.classList.remove('talk');
+  stage.classList.remove('hello');
+}
+function voice(seat) {
+  silence();
+  var parts = riders[seat][4], end = parts[parts.length - 1];
+  box.children[seat].firstChild.classList.add('talk');
+  quiet = setTimeout(silence, (end[0] + end[1]) * 1000 + 150);
+  playing = play(parts, riders[seat][3]);
+}
+// красный кружок всегда на следующем свободном месте
+function nextSeat() {
+  red.style.display = riders.length < 3 ? '' : 'none';
+  red.setAttribute('transform', 'translate(' + (seats[riders.length] || 0) + ' 0)');
+}
+function load() {
+  if (!queue.length) queue = animals.filter(function (a, i) { return i !== 1; }).sort(function () { return Math.random() - .5; });   // все, кроме водителя
+  var animal = queue.pop(), place = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  place.setAttribute('transform', 'translate(' + (seats[riders.length] - 90) + ' 98) scale(.45)');
+  place.innerHTML = '<g class="guest">' + animal[1] + '</g>';
+  box.appendChild(place);
+  riders.push(animal);
+  nextSeat();
+  voice(riders.length - 1);
+}
+function touch(seat) {
+  if (stage.classList.contains('go') || Date.now() - last < 350) return;   // двойное касание считается одним
+  last = Date.now();
+  if (seat < riders.length) voice(seat); else load();
+}
+// зелёный кружок: гудок, водитель машет; если все места заняты, грузовик ещё и едет
+function honk() {
+  if (stage.classList.contains('go') || Date.now() - last < 350) return;
+  last = Date.now();
+  silence();
+  if (riders.length === 3) return drive();
+  stage.classList.add('hello');
+  quiet = setTimeout(silence, 1900);
+  playing = play(horn, .65);
+}
+function drive() {
+  stage.classList.add('go');
+  playing = play(trip, .65);
+  setTimeout(function () { box.innerHTML = ''; riders = []; nextSeat(); }, 2210);   // за краем экрана все вышли
+  setTimeout(function () { stage.classList.remove('go'); }, 4650);
+}
+// палец: сразу при касании; клавиатура: Enter или пробел
+function press(item, action) {
+  item.addEventListener('pointerdown', action);
+  item.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } });
+}
+seats.forEach(function (x, i) { press(document.getElementById('seat' + i), function () { touch(i); }); });
+press(document.getElementById('drive'), honk);
+nextSeat();
+
+// браузер разрешает звук, только когда палец поднят
+function allowSound() { if (audio && audio.state !== 'running') audio.resume(); }
+document.addEventListener('pointerup', allowSound);
+// касание: на весь экран
+document.addEventListener('click', function (e) {
+  allowSound();
+  if (e.pointerType === 'touch' && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+});
+// долгое нажатие не открывает меню браузера
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>
