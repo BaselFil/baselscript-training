@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate">
+<title>Машинки</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 10vmin; font-size: 10dvmin; }              /* 1rem = десятая часть короткой стороны экрана */
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
+  button:focus, div:focus { outline: none; }
+  button:focus-visible { outline: 0.08rem solid #333; }
+
+  /* кружок, на который нажимают, и невидимая область вокруг него */
+  .spot { cursor: pointer; outline: none; }
+  .dot { stroke: #fff; stroke-width: 9; transform-box: fill-box; transform-origin: center; animation: beat 1.3s infinite; }
+  .dot:not([fill]) { fill: #e0262b; }
+  .spot:focus-visible .dot, .part:focus-visible { stroke: #333; }
+  .wide { fill: transparent; }
+  .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes beat { 50% { transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  body { transition: background .3s; }
+
+  /* слева большая машина, справа шесть кнопок */
+  #stage { flex: 1; min-width: 0; min-height: 0; padding: 0.3rem; }
+  #stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #buttons { position: relative; display: grid; grid-template-columns: repeat(2, 2.9rem); grid-auto-rows: 2.9rem; gap: 0.25rem; place-content: center; padding: 0 0.3rem; }
+  #buttons button { padding: 0; overflow: hidden; border: 0.08rem solid #fff; border-radius: 0.45rem;
+                    box-shadow: 0 0.06rem 0.14rem rgba(0,0,0,.3); transition: transform .2s; }
+  #buttons button.on { border-color: #e0262b; transform: scale(1.04); }
+  #buttons svg { display: block; width: 100%; height: 100%; }
+  #buttons .spot { display: none; }
+
+  /* планшет стоит: машина сверху, кнопки под ней */
+  @media (orientation: portrait) {
+    body { flex-direction: column; }
+    #buttons { grid-template-columns: repeat(3, 2.9rem); grid-auto-rows: 2.6rem; padding: 0 0 0.4rem; }
+  }
+
+  .turn, .beep, .smoke { transform-box: fill-box; transform-origin: center; }
+  .smoke, .beep { opacity: 0; }
+  #stage .car { animation: come .5s; }
+  #stage .go { animation: drive 3.6s; }                         /* уезжает вправо, приезжает слева */
+  .go .turn { animation: turn .6s linear infinite; }
+  .go .beep { animation: blink .4s infinite; }
+  .go .smoke { animation: smoke .9s infinite; }
+  .go .smoke + .smoke { animation-delay: .3s; }
+  .go .smoke + .smoke + .smoke { animation-delay: .6s; }
+  @keyframes come { 0% { transform: translateX(-900px); } }
+  @keyframes drive { 0% { transform: none; animation-timing-function: ease-in; } 48% { transform: translateX(1100px); }
+                     48.01% { transform: translateX(-900px); animation-timing-function: ease-out; } 100% { transform: none; } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes blink { 50% { opacity: 1; } }
+  @keyframes smoke { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: translate(-70px, -70px) scale(1.6); } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="buttons"></div>
+
+<script>
+// ---------- рисунки: поле 500 x 440, земля на высоте 350 ----------
+function oval(x, y, rx, ry, color) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>'; }
+function shape(d, color) { return '<path d="' + d + '" fill="' + color + '"/>'; }
+function line(d, color, width) { return '<path class="line" d="' + d + '" style="stroke:' + color + ';stroke-width:' + width + '"/>'; }
+function block(x, y, w, h, r, color) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>'; }
+function wheel(x, y, r, color) {
+  return '<g class="turn">' + oval(x, y, r, r, '#2b2d33') + oval(x, y, r * .6, r * .6, color) +
+         line('M' + (x - r * .5) + ' ' + y + ' H' + (x + r * .5) + ' M' + x + ' ' + (y - r * .5) + ' V' + (y + r * .5), '#2b2d33', r * .12) + '</g>';
+}
+function smoke(x, y) { var puff = '<ellipse class="smoke" cx="' + x + '" cy="' + y + '" rx="26" ry="24" fill="#fff"/>'; return '<g>' + puff + puff + puff + '</g>'; }
+// за рулём мишка
+function driver(x, y) {
+  return '<g transform="translate(' + x + ' ' + y + ')">' + oval(-24, -24, 12, 12, '#7b4b2a') + oval(24, -24, 12, 12, '#7b4b2a') + oval(0, 0, 36, 33, '#7b4b2a') +
+         oval(6, 12, 19, 14, '#e6c69f') + oval(-8, -6, 4.5, 5, '#231b18') + oval(20, -6, 4.5, 5, '#231b18') + oval(7, 6, 7, 5, '#231b18') +
+         line('M-1 16 Q7 23 15 16', '#231b18', 3) + '</g>';
+}
+var far = 'x="-3000" width="7000"';                      // земля тянется далеко в обе стороны
+var road = '<rect ' + far + ' y="345" height="3000" fill="#7e848c"/><path d="M-3000 395 H4000" stroke="#fff" stroke-width="10" stroke-dasharray="70 50"/>';
+var rails = '<rect ' + far + ' y="345" height="3000" fill="#b9a184"/><path d="M-3000 372 H4000" stroke="#7d5534" stroke-width="26" stroke-dasharray="22 34"/><rect ' + far + ' y="346" height="11" fill="#6a7078"/>';
+var field = '<rect ' + far + ' y="345" height="3000" fill="#9ccf62"/><path d="M-3000 395 H4000 M-3000 425 H4000" stroke="#86bb4e" stroke-width="10"/>';
+var clouds = [[60, 60, 1], [420, 390, .8], [-260, 300, 1.2], [780, 90, 1.1]].map(function (c) {
+  return '<g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')">' + oval(-45, 10, 42, 26, '#fff') + oval(0, -6, 50, 38, '#fff') + oval(48, 10, 42, 26, '#fff') + '</g>';
+}).join('');
+function waves(y, color) { return '<path d="M-3000 ' + y + new Array(71).join(' q25 -26 50 0 t50 0') + ' V3300 H-3000 Z" fill="' + color + '"/>'; }
+
+var train = smoke(377, 75) + shape('M345 175 L352 110 H338 L330 84 H424 L416 110 H402 L409 175 Z', '#2b2d33') + oval(285, 172, 30, 26, '#ffd21f') +
+  block(190, 168, 250, 122, 30, '#1fa34a') + block(60, 82, 160, 212, 10, '#17803a') + block(42, 62, 196, 28, 12, '#e0262b') + block(86, 110, 108, 92, 10, '#e4f4ff') +
+  driver(140, 168) + block(86, 200, 108, 10, 0, '#17803a') + block(40, 280, 410, 22, 6, '#2b2d33') + shape('M430 290 L480 348 H410 V290 Z', '#e0262b') + oval(440, 215, 14, 18, '#ffd21f') +
+  wheel(115, 302, 46, '#e0262b') + wheel(225, 302, 46, '#e0262b') + wheel(330, 314, 34, '#e0262b') + wheel(398, 314, 34, '#e0262b');
+
+var fire = '<g transform="rotate(-9 60 160)">' + line('M50 150 H340 M50 120 H340 M80 120 V150 M130 120 V150 M180 120 V150 M230 120 V150 M280 120 V150', '#c9ced6', 10) + '</g>' +
+  block(36, 172, 300, 138, 12, '#e0262b') + shape('M326 310 V130 Q326 112 344 112 H410 Q428 112 436 130 L462 205 Q468 220 468 236 V310 Z', '#e0262b') +
+  shape('M346 210 V136 H402 Q412 136 416 146 L440 210 Z', '#e4f4ff') + driver(385, 180) + block(340, 208, 106, 12, 0, '#e0262b') + block(36, 286, 432, 16, 0, '#fff') +
+  block(352, 88, 48, 26, 10, '#1f6fe5') + '<circle class="beep" cx="376" cy="96" r="34" fill="#7fc4ff"/>' + oval(456, 258, 12, 14, '#ffd21f') +
+  line('M262 195 V270 M62 195 V270', '#a8151a', 5) + wheel(110, 306, 44, '#d5dae0') + wheel(385, 306, 44, '#d5dae0');
+
+var tractor = smoke(385, 75) + line('M380 180 V92', '#2b2d33', 16) + block(110, 60, 180, 24, 10, '#1f6fe5') + block(126, 80, 148, 140, 8, '#e4f4ff') + driver(210, 142) +
+  line('M128 84 V220 M272 84 V220', '#1f6fe5', 14) + block(120, 178, 330, 112, 22, '#ff8a1c') + block(430, 200, 26, 66, 6, '#2b2d33') +
+  wheel(135, 262, 88, '#ffd21f') + wheel(395, 302, 48, '#ffd21f');
+
+var plane = shape('M110 200 L50 90 H110 L190 180 Z', '#e0262b') + shape('M60 215 Q60 172 150 166 H330 Q440 168 448 226 Q440 284 330 288 H210 Q90 284 60 215 Z', '#fff') +
+  shape('M62 226 H448 Q440 284 330 288 H210 Q100 284 62 226 Z', '#45a3f0') + shape('M318 168 Q322 112 372 118 Q414 126 418 184 Q380 166 318 168 Z', '#bfe6ff') + driver(366, 156) +
+  shape('M312 172 Q380 168 424 190 L420 204 H312 Z', '#fff') + shape('M262 262 L150 372 H214 L350 262 Z', '#e0262b') + shape('M95 222 L40 262 H92 L150 226 Z', '#e0262b') +
+  oval(135, 212, 15, 16, '#1c5f9c') + oval(178, 210, 15, 16, '#1c5f9c') + '<g class="turn">' + oval(456, 226, 11, 82, '#4d5566') + oval(456, 226, 82, 11, 'none') + '</g>' + oval(456, 226, 16, 20, '#ffd21f');
+
+var bike = line('M118 285 L200 275 M385 285 L332 148', '#9aa4b5', 15) + wheel(110, 284, 64, '#d5dae0') + wheel(390, 284, 64, '#d5dae0') +
+  line('M215 308 H70', '#9aa4b5', 17) + shape('M108 205 L235 200 Q262 160 335 172 L352 205 L302 302 H188 L165 232 Z', '#8a3fc7') +
+  shape('M92 186 Q160 176 240 196 L236 214 H118 Z', '#2b2d33') + oval(188, 138, 42, 58, '#7b4b2a') + line('M205 120 L300 138', '#7b4b2a', 22) + line('M345 156 L296 136', '#2b2d33', 12) +
+  driver(205, 62) + shape('M166 56 Q168 16 206 16 Q244 16 246 50 Q206 40 166 56 Z', '#ffd21f') + oval(356, 176, 18, 20, '#ffd21f');
+
+var ship = smoke(230, 45) + block(200, 70, 56, 90, 6, '#e0262b') + block(200, 92, 56, 20, 0, '#fff') + block(130, 148, 240, 100, 12, '#fff') + block(270, 92, 110, 90, 10, '#fff') +
+  block(284, 106, 82, 62, 8, '#bfe6ff') + driver(324, 146) + block(284, 166, 82, 16, 0, '#fff') + oval(165, 198, 18, 18, '#45a3f0') + oval(215, 198, 18, 18, '#45a3f0') +
+  line('M90 240 V110', '#7d5534', 8) + shape('M94 112 L30 132 L94 154 Z', '#ffd21f') + shape('M36 238 H474 Q462 330 400 380 H110 Q56 330 36 238 Z', '#23408e') + block(36, 234, 440, 16, 8, '#fff');
+
+// ---------- звуки ----------
+// часть голоса: [начало, сколько секунд, высота звука по ходу, окраска (полосы частот по ходу), дрожание, сколько шума]
+// без окраски звучит чистый тон, как свист
+function repeat(times, step, part) {
+  return times.map(function (wait, i) { return [wait].concat(part.slice(0, 1), [part[1].map(function (f) { return f * (1 + i * step); })], part.slice(2)); });
+}
+function chord(wait, length, notes, rest) { return notes.map(function (f) { return [wait, length, [f * .97, f, f]].concat(rest); }); }
+var puffs = [.15, .6, 1, 1.35, 1.66, 1.94, 2.2, 2.45, 2.7, 2.95, 3.2];
+var cars = [
+  ['Поезд',     train,   '#d9f0c4', rails, [300, 232, '#e0262b'], .38, chord(0, .35, [620, 780, 930], [[], 0, .12]).concat(chord(.45, .8, [620, 780, 930], [[], 0, .12]),
+                                           repeat(puffs, 0, [.16, [0], [[700, 420], [1700, 1200]], 0, 2.5]))],
+  ['Пожарная',  fire,    '#fff0a8', road,  [170, 232, '#ffd21f'], .6, repeat([0, .9, 1.8, 2.7], 0, [.48, [435], [[900], [1900]], 0, 0]).concat(repeat([.45, 1.35, 2.25, 3.15], 0, [.48, [580], [[1000], [2200]], 0, 0]))],
+  ['Трактор',   tractor, '#cdeaf7', field, [315, 234, '#e0262b'], 1, repeat([0, .3, .57, .8, 1, 1.18, 1.35, 1.52, 1.69, 1.86, 2.03, 2.2, 2.38, 2.58, 2.8, 3.05, 3.3], 0, [.14, [130, 70], [[420, 300], [900, 700]], 0, .8])],
+  ['Самолёт',   plane,   '#a9dcfa', clouds, [252, 224, '#e0262b'], 1.3, [[0, 1.9, [70, 120, 165, 175], [[350, 700, 900], [1100, 1600, 1900]], 31, .25], [1.6, 2, [175, 160, 120, 80], [[900, 700, 350], [1900, 1600, 1100]], 31, .25]]],
+  ['Мотоцикл',  bike,    '#ffe3b0', road,  [252, 240, '#e0262b'], 1.3, [[0, .8, [60, 90, 170], [[400, 900], [1200, 1900]], 23, .2], [.7, .8, [100, 150, 210], [[500, 1000], [1300, 2100]], 27, .2],
+                                           [1.45, 1, [120, 180, 235], [[600, 1100], [1500, 2300]], 30, .2], [2.35, 1.2, [200, 130, 70], [[900, 400], [1900, 1200]], 23, .2]]],
+  ['Кораблик',  ship,    '#d9f0fb', waves(338, '#5bb3ea'), [255, 300, '#e0262b'], .8, chord(0, 1.1, [147, 185], [[[420], [900]], 0, .05]).concat(chord(1.4, 1.9, [147, 185], [[[420], [900]], 0, .05]))]
+];   // название, рисунок, небо, земля, кружок [место и цвет], громкость, звук
+
+var audio, noise, playing, quiet;
+
+function startAudio() {
+  if (audio) return;
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  noise = makeNoise(audio);
+}
+function makeNoise(audio) {
+  var buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate), data = buffer.getChannelData(0);
+  for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+// значение плавно идёт от числа к числу
+function glide(param, values, start, length) {
+  param.setValueAtTime(values[0], start);
+  values.slice(1).forEach(function (v, i) { param.linearRampToValueAtTime(v, start + length * (i + 1) / (values.length - 1)); });
+}
+function volume(audio, value, target) { var v = audio.createGain(); v.gain.value = value; v.connect(target); return v; }
+
+function speak(audio, noise, part, target) {
+  var start = audio.currentTime + part[0], length = part[1], end = start + length, bands = part[3] || [];
+  function run(source, goal) { source.connect(goal); source.start(start); source.stop(end); }
+
+  var shape = volume(audio, 0, target);                                     // начало и конец без щелчка
+  shape.gain.setValueAtTime(0, start);
+  shape.gain.linearRampToValueAtTime(1, start + Math.min(.05, length / 4));
+  shape.gain.setValueAtTime(1, start + length * .6);
+  shape.gain.linearRampToValueAtTime(0, end);
+  if (part[4]) {                                                            // дрожание: рычание, хрип
+    var shake = audio.createOscillator();
+    shape = volume(audio, .6, shape);
+    shake.frequency.value = part[4];
+    run(shake, volume(audio, .4, shape.gain));
+  }
+
+  var tone = audio.createOscillator(), input = bands.length ? audio.createGain() : volume(audio, .5, shape);
+  tone.type = bands.length ? 'sawtooth' : 'sine';
+  glide(tone.frequency, part[2], start, length);
+  run(tone, input);
+  if (part[5]) {
+    var hiss = audio.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    run(hiss, volume(audio, part[5], input));
+  }
+  bands.forEach(function (band, i) {
+    var filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 3;
+    glide(filter.frequency, band, start, length);
+    input.connect(filter);
+    filter.connect(volume(audio, i ? .6 : 1, shape));
+  });
+}
+
+// проиграть звук: все его части сразу ставятся в очередь
+function play(parts, loud) {
+  try {                                                   // без звука игрушка тоже работает
+    startAudio();
+    var all = volume(audio, loud, audio.destination);
+    parts.forEach(function (part) { speak(audio, noise, part, all); });
+    return all;
+  } catch (e) {}
+}
+
+// ---------- игра ----------
+var stage = document.getElementById('stage'), box = document.getElementById('buttons'), now;
+
+function picture(car) {
+  var dot = car[4], place = '" cx="' + dot[0] + '" cy="' + dot[1] + '" r="';
+  return '<svg viewBox="0 0 500 440">' + car[3] + '<g class="car">' + car[1] +
+         '<g class="spot" role="button" tabindex="0" aria-label="' + car[0] + ': поехали"><circle class="dot' + place + '40" fill="' + dot[2] + '"/>' +
+         '<circle class="wide' + place + '95"/></g></g>' + (car[1] === ship ? waves(352, '#2f8fd8') : '') + '</svg>';   // большой невидимый круг: легче попасть
+}
+function stop() {
+  clearTimeout(quiet);
+  if (playing) playing.disconnect();
+  playing = null;
+  stage.querySelector('.car').classList.remove('go');
+}
+function drive() {
+  stop();
+  void stage.offsetWidth;                               // начать поездку заново
+  stage.querySelector('.car').classList.add('go');
+  quiet = setTimeout(stop, 3700);
+  playing = play(now[6], now[5]);
+}
+function show(car, button) {
+  if (now) stop();
+  now = car;
+  var old = box.querySelector('.on');
+  if (old) old.classList.remove('on');
+  button.classList.add('on');
+  document.body.style.background = car[2];
+  stage.innerHTML = picture(car);
+  press(stage.querySelector('.spot'), drive);
+}
+// палец: сразу при касании; клавиатура: Enter или пробел
+function press(item, action) {
+  item.addEventListener('pointerdown', action);
+  item.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } });
+}
+cars.forEach(function (car) {
+  var button = document.createElement('button');
+  button.setAttribute('aria-label', car[0]);
+  button.style.background = car[2];
+  button.innerHTML = picture(car).replace('tabindex="0"', '');
+  press(button, function () { show(car, button); });
+  box.appendChild(button);
+});
+show(cars[0], box.firstChild);
+
+// браузер разрешает звук, только когда палец поднят
+function allowSound() { if (audio && audio.state !== 'running') audio.resume(); }
+document.addEventListener('pointerup', allowSound);
+// касание: на весь экран
+document.addEventListener('click', function (e) {
+  allowSound();
+  if (e.pointerType === 'touch' && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+});
+// долгое нажатие не открывает меню браузера
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>

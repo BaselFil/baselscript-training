@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="google" content="notranslate">
+<title>Рожица</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 10vmin; font-size: 10dvmin; }              /* 1rem = десятая часть короткой стороны экрана */
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
+  button:focus, div:focus { outline: none; }
+  button:focus-visible { outline: 0.08rem solid #333; }
+
+  /* кружок, на который нажимают, и невидимая область вокруг него */
+  .spot { cursor: pointer; outline: none; }
+  .dot { stroke: #fff; stroke-width: 9; transform-box: fill-box; transform-origin: center; animation: beat 1.3s infinite; }
+  .dot:not([fill]) { fill: #e0262b; }
+  .spot:focus-visible .dot, .part:focus-visible { stroke: #333; }
+  .wide { fill: transparent; }
+  .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes beat { 50% { transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  body { background: #bfe6f7; }
+  #face { flex: 1; min-width: 0; }
+  #face svg { display: block; width: 100%; height: 100%; }
+  .part { cursor: pointer; outline: none; }
+  .head, .hair, .ear, .eye, .cheek, .nose { transform-box: fill-box; transform-origin: center; }
+  .hair { transform-origin: bottom; }
+  .tears, .laugh .smile, .sneeze .smile, .mouth { opacity: 0; }
+  .laugh .mouth, .sneeze .mouth { opacity: 1; }
+
+  .eye { animation: blink 5s infinite; }                        /* иногда моргает сам */
+  .wink0 .eye0, .wink1 .eye1 { animation: wink .35s 2; }
+  .ears .ear { animation: wiggle .22s 4; }
+  .ears .ear1 { animation-direction: reverse; }
+  .kiss0 .cheek0, .kiss1 .cheek1 { animation: puff .6s; }
+  .up .hair { animation: up 1s; }
+  .laugh .head { animation: shake .24s 7; }
+  .laugh .mouth { transform-box: fill-box; transform-origin: top; animation: mouth .24s 7; }
+  .laugh .eye { animation: none; transform: scaleY(.35); }
+  .sneeze .head { animation: sneeze 1.5s; }
+  .sneeze .nose { animation: nose 1.5s; }
+  .sneeze .eye { animation: shut 1.5s; }
+  .sneeze .mouth { transform-box: fill-box; transform-origin: center; animation: ah 1.5s; }
+  .sneeze .tears { animation: drops 1.5s; }
+
+  @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.06); } }
+  @keyframes wink { 50% { transform: scaleY(.06); } }
+  @keyframes wiggle { 25% { transform: rotate(-16deg) scale(1.12); } 75% { transform: rotate(16deg) scale(1.12); } }
+  @keyframes puff { 40% { transform: scale(1.5); } }
+  @keyframes up { 35% { transform: scale(.94, 1.25); } 60% { transform: scale(1.06, .8); } 80% { transform: scale(.98, 1.1); } }
+  @keyframes shake { 25% { transform: translateY(-9px) rotate(-1.5deg); } 75% { transform: translateY(5px) rotate(1.5deg); } }
+  @keyframes mouth { 50% { transform: scaleY(.6); } }
+  @keyframes sneeze { 55% { transform: translateY(-16px) scale(.95); } 66% { transform: translateY(20px) scale(1.08); } }
+  @keyframes nose { 20%, 40% { transform: scale(1.2); } 30%, 50% { transform: scale(1.05); } 66% { transform: scale(1.5); } }
+  @keyframes shut { 40% { transform: scaleY(.6); } 58%, 80% { transform: scaleY(.06); } }
+  @keyframes ah { 0% { transform: scale(.2); } 55% { transform: scale(.7); } 66% { transform: scale(1.05); } 100% { transform: scale(.2); } }
+  @keyframes drops { 0%, 60% { opacity: 0; transform: none; } 66% { opacity: 1; } 100% { opacity: 0; transform: translateY(110px); } }
+</style>
+</head>
+<body>
+<div id="face"></div>
+
+<script>
+// ---------- рисунок: поле 600 x 600, середина 300 ----------
+function oval(x, y, rx, ry, color) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>'; }
+function shape(d, color) { return '<path d="' + d + '" fill="' + color + '"/>'; }
+function line(d, color, width) { return '<path class="line" d="' + d + '" style="stroke:' + color + ';stroke-width:' + width + '"/>'; }
+// часть лица: её класс, название, рисунок и большой невидимый круг вокруг неё, чтобы легче попасть
+function part(name, title, drawing, x, y, r) {
+  return '<g class="part" data-name="' + name + '" role="button" tabindex="0" aria-label="' + title + '"><g class="' + name + '">' + drawing + '</g>' +
+         '<circle class="wide" cx="' + x + '" cy="' + y + '" r="' + r + '"/></g>';
+}
+function two(make) { return make(0, function (x) { return x; }) + make(1, function (x) { return 600 - x; }); }   // слева и справа
+
+var face = two(function (i, at) { return part('ear ear' + i, 'Ухо', oval(at(74), 325, 50, 62, '#f3b583') + oval(at(78), 327, 27, 37, '#e0915f'), at(68), 325, 76); }) +
+  oval(300, 325, 222, 226, '#ffd3a8') +
+  part('hair', 'Волосы', [[130, 190, 50], [175, 130, 58], [240, 95, 60], [310, 82, 62], [380, 102, 58], [435, 145, 54], [470, 195, 46]].map(function (c) { return oval(c[0], c[1], c[2], c[2], '#c8541b'); }).join(''), 300, 90, 120) +
+  two(function (i, at) { return part('cheek cheek' + i, 'Щека', oval(at(160), 405, 42, 42, '#ff9a94'), at(155), 412, 62); }) +
+  two(function (i, at) {
+    return line('M' + at(160) + ' 215 Q' + at(205) + ' 188 ' + at(245) + ' 212', '#a3420f', 12) +
+           part('eye eye' + i, 'Глаз', oval(at(208), 290, 54, 56, '#fff') + oval(at(212), 292, 32, 33, '#2f9ae0') + oval(at(212), 292, 18, 19, '#1d1a1a') + oval(at(212) + 9, 282, 8, 8, '#fff'), at(203), 285, 70);
+  }) +
+  '<g class="part" data-name="mouth" role="button" tabindex="0" aria-label="Рот"><path class="line smile" d="M205 448 Q300 540 395 448" style="stroke:#b3242b;stroke-width:16"/>' +
+  '<g class="mouth"><path d="M205 440 H395 Q385 540 300 540 Q215 540 205 440 Z" fill="#7a1a20"/><path d="M225 440 H375 L370 462 H230 Z" fill="#fff"/><ellipse cx="300" cy="518" rx="48" ry="20" fill="#f07a86"/></g>' +
+  '<ellipse class="wide" cx="300" cy="485" rx="115" ry="58"/></g>' +
+  part('nose', 'Нос', oval(300, 372, 42, 40, '#e0262b') + oval(288, 358, 11, 9, '#ff9a94'), 300, 375, 56) +
+  '<g class="tears">' + [[190, 440], [240, 480], [300, 500], [360, 480], [410, 440]].map(function (d) { return oval(d[0], d[1], 9, 13, '#4bb4f0'); }).join('') + '</g>';
+
+// ---------- звуки ----------
+// часть голоса: [начало, сколько секунд, высота звука по ходу, окраска (полосы частот по ходу), дрожание, сколько шума]
+// без окраски звучит чистый тон, как свист
+function repeat(times, step, part) {
+  return times.map(function (wait, i) { return [wait].concat(part.slice(0, 1), [part[1].map(function (f) { return f * (1 + i * step); })], part.slice(2)); });
+}
+var sneeze = [[0, .32, [280, 360], [[800, 950], [1300, 1500]], 0, .3], [.42, .36, [320, 470], [[800, 1000], [1300, 1600]], 0, .3],
+              [.88, .14, [0], [[3200, 4200], [6000]], 0, .7], [.98, .42, [420, 230], [[2600, 700], [5000, 1400]], 0, .5]];
+var laugh = repeat([0, .24, .48, .72, .96, 1.2, 1.44], -.03, [.17, [360, 410, 330], [[850, 1000, 850], [1400, 1500, 1300]], 0, .35]);
+var boing = [[0, .8, [220, 520, 240, 460, 260, 400, 300]]];
+var bell = [[0, .5, [1047]], [0, .35, [2093]], [.35, .5, [1319]], [.35, .35, [2637]]];
+var kiss = [[0, .16, [420, 620, 1500]], [.14, .05, [0], [[2500], [4500]], 0, .8]];
+var whistle = [[0, 1, [420, 1250, 1100, 420]]];
+// на что нажали: какое движение, сколько миллисекунд, громкость, звук
+var actions = { nose: ['sneeze', 1500, .9, sneeze], mouth: ['laugh', 1700, .8, laugh], hair: ['up', 1000, .5, whistle], 'ear ear0': ['ears', 900, .8, boing], 'ear ear1': ['ears', 900, .8, boing],
+                'eye eye0': ['wink0', 700, .5, bell], 'eye eye1': ['wink1', 700, .5, bell], 'cheek cheek0': ['kiss0', 600, .9, kiss], 'cheek cheek1': ['kiss1', 600, .9, kiss] };
+
+var audio, noise, playing, quiet;
+
+function startAudio() {
+  if (audio) return;
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  noise = makeNoise(audio);
+}
+function makeNoise(audio) {
+  var buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate), data = buffer.getChannelData(0);
+  for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+// значение плавно идёт от числа к числу
+function glide(param, values, start, length) {
+  param.setValueAtTime(values[0], start);
+  values.slice(1).forEach(function (v, i) { param.linearRampToValueAtTime(v, start + length * (i + 1) / (values.length - 1)); });
+}
+function volume(audio, value, target) { var v = audio.createGain(); v.gain.value = value; v.connect(target); return v; }
+
+function speak(audio, noise, part, target) {
+  var start = audio.currentTime + part[0], length = part[1], end = start + length, bands = part[3] || [];
+  function run(source, goal) { source.connect(goal); source.start(start); source.stop(end); }
+
+  var shape = volume(audio, 0, target);                                     // начало и конец без щелчка
+  shape.gain.setValueAtTime(0, start);
+  shape.gain.linearRampToValueAtTime(1, start + Math.min(.05, length / 4));
+  shape.gain.setValueAtTime(1, start + length * .6);
+  shape.gain.linearRampToValueAtTime(0, end);
+  if (part[4]) {                                                            // дрожание: рычание, хрип
+    var shake = audio.createOscillator();
+    shape = volume(audio, .6, shape);
+    shake.frequency.value = part[4];
+    run(shake, volume(audio, .4, shape.gain));
+  }
+
+  var tone = audio.createOscillator(), input = bands.length ? audio.createGain() : volume(audio, .5, shape);
+  tone.type = bands.length ? 'sawtooth' : 'sine';
+  glide(tone.frequency, part[2], start, length);
+  run(tone, input);
+  if (part[5]) {
+    var hiss = audio.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    run(hiss, volume(audio, part[5], input));
+  }
+  bands.forEach(function (band, i) {
+    var filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 3;
+    glide(filter.frequency, band, start, length);
+    input.connect(filter);
+    filter.connect(volume(audio, i ? .6 : 1, shape));
+  });
+}
+
+// проиграть звук: все его части сразу ставятся в очередь
+function play(parts, loud) {
+  try {                                                   // без звука игрушка тоже работает
+    startAudio();
+    var all = volume(audio, loud, audio.destination);
+    parts.forEach(function (part) { speak(audio, noise, part, all); });
+    return all;
+  } catch (e) {}
+}
+
+// ---------- игра ----------
+var box = document.getElementById('face'), head;
+box.innerHTML = '<svg viewBox="0 -50 600 630"><g><g class="head">' + face + '</g></g></svg>';
+head = box.querySelector('svg > g');
+
+function react(action) {
+  clearTimeout(quiet);
+  if (playing) playing.disconnect();
+  head.setAttribute('class', '');
+  void box.offsetWidth;                                  // начать движение заново
+  head.setAttribute('class', action[0]);
+  quiet = setTimeout(function () { head.setAttribute('class', ''); }, action[1]);
+  playing = play(action[3], action[2]);
+}
+// палец: сразу при касании; клавиатура: Enter или пробел
+function press(item, action) {
+  item.addEventListener('pointerdown', action);
+  item.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } });
+}
+box.querySelectorAll('.part').forEach(function (item) { press(item, function () { react(actions[item.dataset.name]); }); });
+
+// браузер разрешает звук, только когда палец поднят
+function allowSound() { if (audio && audio.state !== 'running') audio.resume(); }
+document.addEventListener('pointerup', allowSound);
+// касание: на весь экран
+document.addEventListener('click', function (e) {
+  allowSound();
+  if (e.pointerType === 'touch' && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+});
+// долгое нажатие не открывает меню браузера
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>
